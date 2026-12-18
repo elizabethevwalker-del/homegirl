@@ -4,6 +4,9 @@ import { COOKIE, validToken } from './lib/session'
 // Everything is private. Only the login screen and what it needs to draw itself are open.
 const OPEN = new Set([
   '/login',
+  '/about',
+  '/privacy',
+  '/terms',
   '/api/login',
   '/manifest.webmanifest',
   '/favicon.ico',
