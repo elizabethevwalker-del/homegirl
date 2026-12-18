@@ -6,7 +6,8 @@
 
    Ready now:  db (saved data, on this device or in Homegirl storage)
                mcp (Gmail and Google Calendar through her own Google sign-in)
-   Coming next: assets (photo and video uploads), sample, dictation */
+               sample (the brain, through Vercel AI Gateway), dictation (talk to type)
+   Coming next: assets (photo and video uploads) */
 (() => {
   const COLLECTIONS = ['handle', 'worlds', 'wires', 'crew', 'activity', 'clips', 'orders', 'money', 'meta', 'dumps']
   const ID = /^[\w-]{1,64}$/
@@ -328,12 +329,113 @@
   }
   document.addEventListener('DOMContentLoaded', afterGoogle)
 
+  /* ---------- the brain: summaries, to-do checks and questions ---------- */
+  const ai = { off: false }
+  async function aiCall(payload) {
+    if (ai.off) throw { code: 'ai_off' }
+    let res
+    try {
+      res = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), cache: 'no-store', credentials: 'same-origin' })
+    } catch {
+      throw { code: 'offline' }
+    }
+    if (res.status === 401) {
+      location.replace('/login')
+      throw { code: 'signed_out' }
+    }
+    const out = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      if (out.code === 'ai_off') {
+        ai.off = true // not switched on in Vercel yet: stop asking until the next reload
+        repaint()
+      }
+      throw { code: out.code || 'ai_down' }
+    }
+    return out
+  }
+  async function sample(prompt, opts) {
+    const tools = (opts && opts.tools) || []
+    // a question she typed herself gets the stronger model
+    const tier = /\nHer question: /.test(prompt) ? 'ask' : (opts && opts.modelTier) || 'default'
+    const defs = tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema || t.input_schema }))
+    const messages = [{ role: 'user', content: String(prompt) }]
+    for (let turn = 0; turn < 8; turn++) {
+      const out = await aiCall({ tier, messages, tools: defs })
+      const uses = (out.content || []).filter((b) => b.type === 'tool_use')
+      if (out.stop_reason !== 'tool_use' || !uses.length) {
+        return { text: (out.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('') }
+      }
+      messages.push({ role: 'assistant', content: out.content })
+      const results = await Promise.all(
+        uses.map(async (u) => {
+          const tool = tools.find((t) => t.name === u.name)
+          try {
+            if (!tool) throw new Error('Unknown tool')
+            const r = await tool.execute(u.input || {})
+            return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(r ?? null).slice(0, 24000) }
+          } catch (e) {
+            return { type: 'tool_result', tool_use_id: u.id, content: String((e && e.message) || 'That lookup failed').slice(0, 300), is_error: true }
+          }
+        }),
+      )
+      messages.push({ role: 'user', content: results })
+    }
+    return { text: '' }
+  }
+  sample.json = async (prompt, opts) => {
+    const r = await sample(prompt, opts)
+    const m = String(r.text || '').match(/\{[\s\S]*\}/)
+    return m ? JSON.parse(m[0]) : null
+  }
+  state.aiNote = () =>
+    ai.off ? '<p class="s">Homegirl\'s brain (email summaries, questions) is waiting on AI Gateway being switched on in Vercel.</p>' : ''
+
+  /* ---------- talk to type, using the browser's own speech recognition ---------- */
+  function dictation() {
+    const Rec = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!Rec) return null
+    const on = { final: [], partial: [], state: [] }
+    const fire = (k, v) => on[k].forEach((fn) => { try { fn(v) } catch {} })
+    let rec = null
+    return {
+      onFinal: (fn) => on.final.push(fn),
+      onPartial: (fn) => on.partial.push(fn),
+      onState: (fn) => on.state.push(fn),
+      start: () =>
+        new Promise((ok, bad) => {
+          try {
+            rec = new Rec()
+            rec.lang = navigator.language || 'en-US'
+            rec.interimResults = true
+            rec.continuous = true
+            let began = false
+            rec.onstart = () => { began = true; fire('state', { state: 'listening' }); ok() }
+            rec.onresult = (ev) => {
+              for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                const text = ev.results[i][0].transcript.trim()
+                if (!text) continue
+                fire(ev.results[i].isFinal ? 'final' : 'partial', { text })
+              }
+            }
+            rec.onerror = (ev) => { if (!began) bad({ code: /not-allowed|service-not-allowed/.test(ev.error) ? 'not_granted' : ev.error }) }
+            rec.onend = () => { rec = null; fire('state', { state: 'idle' }) }
+            rec.start()
+          } catch (e) {
+            bad({ code: 'unavailable' })
+          }
+        }),
+      stop: () => { try { rec && rec.stop() } catch {} return Promise.resolve() },
+    }
+  }
+
   window.claude = {
     use(name) {
       if (name === 'db') return boot().then(() => db, () => db)
       // mail and calendar switch on once at least one Google account is connected
       if (name === 'mcp') return loadStatus().then(() => (Object.keys(google.bySrv).length ? mcp : null))
-      return Promise.resolve(null) // uploads, asking questions and talk-to-type arrive in later steps
+      if (name === 'sample') return Promise.resolve(sample)
+      if (name === 'dictation') return Promise.resolve(dictation())
+      return Promise.resolve(null) // uploads arrive in a later step
     },
   }
 
