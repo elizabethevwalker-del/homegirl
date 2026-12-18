@@ -1,14 +1,20 @@
 import { json, sameSite, signedIn } from '../../../lib/guard'
-import { hasStore, importAll, readAll, writeDoc } from '../../../lib/store'
+import { hasStore, importAll, readAll, version, writeDoc } from '../../../lib/store'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(request) {
   if (!(await signedIn())) return json({ error: 'signed_out' }, 401)
   if (!hasStore()) return json({ persist: false })
   try {
-    const { data, empty } = await readAll()
-    return json({ persist: true, empty, data })
+    // A device that already has version v only needs to hear "nothing new".
+    const have = new URL(request.url).searchParams.get('v')
+    if (have !== null) {
+      const v = await version()
+      if (String(v) === have) return json({ persist: true, same: true, v })
+    }
+    const { data, empty, v } = await readAll()
+    return json({ persist: true, empty, data, v })
   } catch {
     return json({ error: 'store_down' }, 502)
   }
@@ -30,8 +36,8 @@ export async function POST(request) {
 
   try {
     if (body.op === 'import') return json({ persist: true, saved: await importAll(body.collections) })
-    const ok = await writeDoc(body.op, body.path, body.data)
-    return ok ? json({ persist: true, ok: true }) : json({ error: 'bad_request' }, 400)
+    const v = await writeDoc(body.op, body.path, body.data)
+    return v === false ? json({ error: 'bad_request' }, 400) : json({ persist: true, ok: true, v })
   } catch {
     return json({ error: 'store_down' }, 502)
   }

@@ -38,8 +38,8 @@
   const count = (d) => COLLECTIONS.reduce((n, c) => n + Object.keys(d[c] || {}).length, 0)
 
   /* ---------- server ---------- */
-  async function api(method, body) {
-    const res = await fetch('/api/db', {
+  async function api(method, body, query) {
+    const res = await fetch('/api/db' + (query || ''), {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
@@ -94,6 +94,7 @@
         } else {
           adopt({ ...blank(), ...server.data })
           saveLocal()
+          state.v = server.v
         }
       } else if (!local) {
         adopt(blank())
@@ -105,19 +106,27 @@
     return booting
   }
 
+  // Every 10 seconds ask the server one small question: anything new since version v?
+  // Only when the answer is yes does the full copy come down.
+  let asking = false
   async function refresh() {
-    if (!state.persist || !state.loaded || document.hidden || writing) return
+    if (!state.persist || !state.loaded || document.hidden || writing || asking) return
+    asking = true
     try {
-      const server = await api('GET')
-      if (server.persist && !writing) {
+      const server = await api('GET', null, state.v === undefined ? '' : '?v=' + state.v)
+      if (server.persist && !server.same && !writing) {
         adopt({ ...blank(), ...server.data })
         saveLocal()
+        state.v = server.v
         setupCard()
       }
     } catch {}
+    asking = false
   }
-  setInterval(refresh, 60000)
+  setInterval(refresh, 10000)
   document.addEventListener('visibilitychange', () => document.hidden || refresh())
+  window.addEventListener('focus', refresh)
+  window.addEventListener('pageshow', refresh)
 
   /* ---------- writes ---------- */
   let writing = 0
@@ -137,7 +146,9 @@
     if (!state.persist) return
     writing++
     try {
-      await api('POST', { op, path, data: op === 'delete' ? undefined : body })
+      const out = await api('POST', { op, path, data: op === 'delete' ? undefined : body })
+      // if ours was the only change, we are current; otherwise the next check pulls the rest
+      if (out && out.v === state.v + 1) state.v = out.v
     } catch (e) {
       // put it back the way it was so the screen never lies about what saved
       const undo = { ...state.data[c] }
