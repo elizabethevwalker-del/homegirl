@@ -1,0 +1,11 @@
+node_modules
+.next
+.vercel
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# personal data never goes in the repo
+homegirl-data*.json
+data/

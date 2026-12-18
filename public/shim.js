@@ -1,0 +1,291 @@
+/* Homegirl standalone bridge.
+   The dashboard page was built to run inside Claude, where it asked Claude for
+   a database, file uploads, mail, calendar and more through window.claude.use().
+   This file answers those same calls from the app's own server instead, so the
+   page itself did not have to change.
+
+   Ready now:  db (saved data, on this device or in Homegirl storage)
+   Coming next: mcp (Gmail and Google Calendar through Google sign-in),
+                assets (photo and video uploads), sample, dictation */
+(() => {
+  const COLLECTIONS = ['handle', 'worlds', 'wires', 'crew', 'activity', 'clips', 'orders', 'money', 'meta', 'dumps']
+  const ID = /^[\w-]{1,64}$/
+  const LOCAL = 'hg-db'
+  const plain = (v) => v && typeof v === 'object' && !Array.isArray(v)
+  const blank = () => Object.fromEntries(COLLECTIONS.map((c) => [c, {}]))
+
+  const state = { data: blank(), persist: false, loaded: false }
+  const listeners = Object.fromEntries(COLLECTIONS.map((c) => [c, new Set()]))
+  window.homegirl = state
+
+  /* ---------- local copy ---------- */
+  function readLocal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(LOCAL) || 'null')
+      if (!plain(d)) return null
+      const out = blank()
+      for (const c of COLLECTIONS) if (plain(d[c])) out[c] = d[c]
+      return out
+    } catch {
+      return null
+    }
+  }
+  function saveLocal() {
+    try {
+      localStorage.setItem(LOCAL, JSON.stringify(state.data))
+    } catch {}
+  }
+  const count = (d) => COLLECTIONS.reduce((n, c) => n + Object.keys(d[c] || {}).length, 0)
+
+  /* ---------- server ---------- */
+  async function api(method, body) {
+    const res = await fetch('/api/db', {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store',
+      credentials: 'same-origin',
+    })
+    if (res.status === 401) {
+      location.replace('/login')
+      throw new Error('signed out')
+    }
+    if (!res.ok) throw new Error('db ' + res.status)
+    return res.json()
+  }
+
+  function emit(c) {
+    const docs = Object.entries(state.data[c] || {}).map(([id, doc]) => ({ id, data: () => ({ ...doc }) }))
+    for (const fn of listeners[c]) {
+      try {
+        fn({ docs })
+      } catch (e) {
+        console.error(e)
+      }
+    }
+  }
+  function adopt(next) {
+    for (const c of COLLECTIONS) {
+      const a = JSON.stringify(state.data[c] || {})
+      const b = JSON.stringify(next[c] || {})
+      state.data[c] = next[c] || {}
+      if (a !== b || !state.loaded) emit(c)
+    }
+  }
+
+  let booting = null
+  function boot() {
+    if (booting) return booting
+    booting = (async () => {
+      const local = readLocal()
+      if (local) adopt(local) // paint right away from the last copy on this device
+      let server = null
+      try {
+        server = await api('GET')
+      } catch {}
+      if (server && server.persist) {
+        state.persist = true
+        if (server.empty && local && count(local)) {
+          // storage was just connected: move this device's copy up
+          try {
+            await api('POST', { op: 'import', collections: local })
+          } catch {}
+          adopt(local)
+        } else {
+          adopt({ ...blank(), ...server.data })
+          saveLocal()
+        }
+      } else if (!local) {
+        adopt(blank())
+      }
+      state.loaded = true
+      for (const c of COLLECTIONS) emit(c)
+      setupCard()
+    })()
+    return booting
+  }
+
+  async function refresh() {
+    if (!state.persist || !state.loaded || document.hidden || writing) return
+    try {
+      const server = await api('GET')
+      if (server.persist && !writing) {
+        adopt({ ...blank(), ...server.data })
+        saveLocal()
+        setupCard()
+      }
+    } catch {}
+  }
+  setInterval(refresh, 60000)
+  document.addEventListener('visibilitychange', () => document.hidden || refresh())
+
+  /* ---------- writes ---------- */
+  let writing = 0
+  async function write(op, path, body) {
+    const [c, id, extra] = String(path).split('/')
+    if (extra !== undefined || !COLLECTIONS.includes(c) || !ID.test(id || '')) throw new Error('bad path')
+    if (op !== 'delete' && !plain(body)) throw new Error('bad data')
+    await boot()
+    const before = state.data[c][id]
+    const col = { ...state.data[c] }
+    if (op === 'delete') delete col[id]
+    else col[id] = op === 'update' ? { ...(before || {}), ...body } : { ...body }
+    state.data[c] = col
+    emit(c)
+    saveLocal()
+    setupCard()
+    if (!state.persist) return
+    writing++
+    try {
+      await api('POST', { op, path, data: op === 'delete' ? undefined : body })
+    } catch (e) {
+      // put it back the way it was so the screen never lies about what saved
+      const undo = { ...state.data[c] }
+      if (before === undefined) delete undo[id]
+      else undo[id] = before
+      state.data[c] = undo
+      emit(c)
+      saveLocal()
+      throw e
+    } finally {
+      writing--
+    }
+  }
+
+  const db = {
+    collection: (c) => ({
+      onSnapshot(ok, bad) {
+        if (!listeners[c]) {
+          bad && bad(new Error('unknown collection'))
+          return () => {}
+        }
+        listeners[c].add(ok)
+        if (state.loaded) queueMicrotask(() => emit(c))
+        else boot().catch((e) => bad && bad(e))
+        return () => listeners[c].delete(ok)
+      },
+    }),
+    doc: (path) => ({
+      set: (data) => write('set', path, data),
+      update: (data) => write('update', path, data),
+      delete: () => write('delete', path),
+    }),
+  }
+
+  window.claude = {
+    use(name) {
+      if (name === 'db') return boot().then(() => db, () => db)
+      return Promise.resolve(null) // mail, calendar, uploads and the rest arrive in later steps
+    },
+  }
+
+  /* ---------- load a data file, save a backup, log out ---------- */
+  function toast(text) {
+    const b = document.querySelector('#undo')
+    if (!b) return
+    b.firstElementChild.textContent = text
+    b.lastElementChild.hidden = true
+    b.hidden = false
+    clearTimeout(toast.t)
+    toast.t = setTimeout(() => (b.hidden = true), 6000)
+  }
+
+  async function importFile(file) {
+    let parsed
+    try {
+      parsed = JSON.parse(await file.text())
+    } catch {
+      return toast("I couldn't read that file. It should be the homegirl-data file.")
+    }
+    const src = plain(parsed && parsed.collections) ? parsed.collections : parsed
+    const clean = {}
+    let n = 0
+    for (const c of COLLECTIONS) {
+      if (!plain(src && src[c])) continue
+      clean[c] = {}
+      for (const [id, doc] of Object.entries(src[c])) {
+        if (ID.test(id) && plain(doc)) {
+          clean[c][id] = doc
+          n++
+        }
+      }
+    }
+    if (!n) return toast("That file didn't have any Homegirl data in it.")
+    await boot()
+    if (state.persist) {
+      try {
+        await api('POST', { op: 'import', collections: clean })
+      } catch {
+        return toast("That didn't save. Try once more.")
+      }
+    }
+    const next = blank()
+    for (const c of COLLECTIONS) next[c] = { ...state.data[c], ...(clean[c] || {}) }
+    adopt(next)
+    saveLocal()
+    setupCard()
+    toast('Loaded ' + n + ' things. You are all moved in.')
+  }
+
+  function pickFile() {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = 'application/json,.json'
+    input.onchange = () => input.files[0] && importFile(input.files[0])
+    input.click()
+  }
+
+  function backup() {
+    const blob = new Blob([JSON.stringify({ app: 'homegirl', v: 1, savedAt: new Date().toISOString(), collections: state.data }, null, 1)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'homegirl-data-' + new Date().toISOString().slice(0, 10) + '.json'
+    document.body.append(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+  }
+
+  async function logout() {
+    try {
+      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' })
+    } catch {}
+    // when storage holds the real copy, don't leave one behind on this device
+    if (state.persist) {
+      try {
+        localStorage.removeItem(LOCAL)
+      } catch {}
+    }
+    location.replace('/login')
+  }
+
+  document.addEventListener('click', (ev) => {
+    const t = ev.target.closest && ev.target.closest('[data-hg]')
+    if (!t) return
+    const what = t.dataset.hg
+    if (what === 'import') pickFile()
+    else if (what === 'backup') backup()
+    else if (what === 'logout') logout()
+  })
+
+  /* A brand new install has nothing in it yet. Say so, with the one button that fixes it. */
+  function setupCard() {
+    const main = document.querySelector('main')
+    if (!main || !state.loaded) return
+    let card = document.querySelector('#hg-setup')
+    if (count(state.data)) {
+      if (card) card.remove()
+      return
+    }
+    if (card) return
+    card = document.createElement('div')
+    card.id = 'hg-setup'
+    card.className = 'card'
+    card.style.marginBottom = '13px'
+    card.innerHTML =
+      '<header><h2>Welcome home</h2></header><p>This is a fresh Homegirl. Load the homegirl-data file from Claude and everything moves in: to-dos, worlds, orders, money and the rest.</p><div class="end" style="justify-content:flex-start"><button class="jelly" data-hg="import">Load my data file</button></div>'
+    const first = main.querySelector('section.view')
+    main.insertBefore(card, first)
+  }
+  document.addEventListener('DOMContentLoaded', () => boot())
+})()

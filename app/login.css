@@ -1,0 +1,77 @@
+:root {
+  --ink: #4d1237;
+  --soft: #7a3f62;
+  --hot: #d6126f;
+  --line: #eebcd5;
+  --glow: #f58bbd66;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 500 16px/1.4 Figtree, system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(60vw 30vw at 78% -4%, #fff8 0, #fff0 60%),
+    radial-gradient(50vw 40vw at 15% 10%, #ffb3d4 0, #ffb3d400 70%),
+    radial-gradient(70vw 50vw at 90% 95%, #f79ac4 0, #f79ac400 70%),
+    linear-gradient(120deg, #fbd9e8, #f6bcd6 45%, #fde4ef 70%, #f4b1cf) fixed,
+    #f9cfe2;
+}
+.door {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+.card {
+  width: min(420px, 100%);
+  text-align: center;
+  border-radius: 30px;
+  padding: 8px 26px 28px;
+  background: linear-gradient(160deg, #fffafdee, #ffe9f4dd);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 1.5px #fff, inset 0 10px 22px -16px #fff, 0 14px 40px var(--glow);
+}
+.charm {
+  width: 96px;
+  height: auto;
+  margin-top: -34px;
+  transform-origin: 50% 0;
+  animation: sway 6s ease-in-out infinite;
+}
+@keyframes sway { 50% { transform: rotate(3deg); } 0%, 100% { transform: rotate(-2deg); } }
+.logo { display: block; width: min(300px, 88%); height: auto; margin: 6px auto 14px; }
+h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 4px; }
+p { margin: 0; color: var(--soft); font-size: 15px; }
+form { display: grid; gap: 12px; margin-top: 18px; text-align: left; }
+label { font-weight: 700; font-size: 14px; display: grid; gap: 6px; }
+input {
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #fff;
+  width: 100%;
+}
+button {
+  font: inherit;
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+  min-height: 52px;
+  border-radius: 99px;
+  border: 1px solid #ffffffaa;
+  color: #fff;
+  background: linear-gradient(180deg, #f76fb0, #c90f66);
+  box-shadow: inset 0 3px 5px #ffffff99, 0 4px 12px var(--glow);
+}
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.msg { min-height: 22px; font-weight: 600; color: #a30d55; text-align: center; }
+.fear { display: block; width: min(240px, 70%); height: auto; margin: 26px auto 0; opacity: 0.9; }
+@media (prefers-reduced-motion: reduce) { .charm { animation: none; } }
