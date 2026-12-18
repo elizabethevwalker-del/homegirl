@@ -3,6 +3,10 @@ const nextConfig = {
   poweredByHeader: false,
   // The dashboard page lives in /shell and is only ever sent to a signed-in session.
   outputFileTracingIncludes: { '/': ['./shell/**/*'] },
+  // The dashboard asks for her uploads at /_blob/<id>.
+  async rewrites() {
+    return [{ source: '/_blob/:id', destination: '/api/blob/file/:id' }]
+  },
   async headers() {
     return [
       {

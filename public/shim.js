@@ -7,7 +7,7 @@
    Ready now:  db (saved data, on this device or in Homegirl storage)
                mcp (Gmail and Google Calendar through her own Google sign-in)
                sample (the brain, through Vercel AI Gateway), dictation (talk to type)
-   Coming next: assets (photo and video uploads) */
+               assets (photo and video uploads, in a private Vercel Blob store) */
 (() => {
   const COLLECTIONS = ['handle', 'worlds', 'wires', 'crew', 'activity', 'clips', 'orders', 'money', 'meta', 'dumps']
   const ID = /^[\w-]{1,64}$/
@@ -390,6 +390,45 @@
   state.aiNote = () =>
     ai.off ? '<p class="s">Homegirl\'s brain (email summaries, questions) is waiting on AI Gateway being switched on in Vercel.</p>' : ''
 
+  /* ---------- photo and video uploads, kept in her private file store ---------- */
+  let uploader = null
+  function loadUploader() {
+    if (!uploader) {
+      uploader = new Promise((ok, bad) => {
+        const el = document.createElement('script')
+        el.src = '/vendor/blob-upload.js'
+        el.onload = () => ok()
+        el.onerror = () => { uploader = null; bad({ code: 'offline' }) }
+        document.head.append(el)
+      })
+    }
+    return uploader
+  }
+  const hex32 = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')
+  const assets = {
+    async upload(file, opts) {
+      if (file.size > 40 * 1024 * 1024) throw { code: 'too_large' }
+      await loadUploader()
+      const id = hex32()
+      const type = (opts && opts.type) || file.type
+      let out
+      try {
+        out = await window.hgUpload(id, file, type)
+      } catch (e) {
+        throw { code: /too large|size/i.test(String(e && e.message)) ? 'too_large' : 'upload_failed', message: String((e && e.message) || '') }
+      }
+      return { id, contentType: (out && out.contentType) || type, sizeBytes: file.size }
+    },
+    async delete(id) {
+      const res = await fetch('/api/blob/file/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' })
+      if (!res.ok) throw { code: 'delete_failed' }
+    },
+  }
+  const assetsReady = () =>
+    fetch('/api/blob/upload', { cache: 'no-store', credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : { on: false }))
+      .then((s) => (s.on ? assets : null), () => null)
+
   /* ---------- talk to type, using the browser's own speech recognition ---------- */
   function dictation() {
     const Rec = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -435,7 +474,8 @@
       if (name === 'mcp') return loadStatus().then(() => (Object.keys(google.bySrv).length ? mcp : null))
       if (name === 'sample') return Promise.resolve(sample)
       if (name === 'dictation') return Promise.resolve(dictation())
-      return Promise.resolve(null) // uploads arrive in a later step
+      if (name === 'assets') return assetsReady()
+      return Promise.resolve(null) // the Mac menu bar extras only exist inside Claude
     },
   }
 

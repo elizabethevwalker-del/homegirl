@@ -17,7 +17,8 @@ const CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "media-src 'self' data: blob:",
-  "connect-src 'self'",
+  // uploads go straight from the device to Vercel's file storage
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com",
   "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'none'",
