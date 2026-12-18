@@ -387,8 +387,28 @@
     const m = String(r.text || '').match(/\{[\s\S]*\}/)
     return m ? JSON.parse(m[0]) : null
   }
-  state.aiNote = () =>
-    ai.off ? '<p class="s">Homegirl\'s brain (email summaries, questions) is waiting on AI Gateway being switched on in Vercel.</p>' : ''
+  // One honest status line in Settings, so "is it on?" never needs guessing.
+  const health = { data: null }
+  fetch('/api/health?brain=1', { cache: 'no-store', credentials: 'same-origin' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((h) => {
+      health.data = h
+      if (h && h.brain && h.brain !== 'on' && h.brain !== 'rate_limited') ai.off = true
+      repaint()
+    })
+    .catch(() => {})
+  state.aiNote = () => {
+    const h = health.data
+    if (!h) return ''
+    const talk = window.SpeechRecognition || window.webkitSpeechRecognition
+    const brain = h.brain === 'on' ? 'on' : h.brain === 'rate_limited' ? 'resting until tomorrow' : 'off (' + E(h.brain || 'unknown') + ')'
+    return (
+      '<p class="s" style="margin-top:8px">Brain: ' + brain +
+      ' · Uploads: ' + (h.uploads ? 'on' : 'off') +
+      ' · Talk to type: ' + (talk ? 'on' : 'not offered by this browser') +
+      ' · Version ' + E(h.version) + '</p>'
+    )
+  }
 
   /* ---------- photo and video uploads, kept in her private file store ---------- */
   let uploader = null
