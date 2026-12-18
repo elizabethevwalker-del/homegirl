@@ -370,18 +370,33 @@
     }
     if (!n) return toast("That file didn't have any Homegirl data in it.")
     await boot()
+    // A catch-up file (merge: true) adds to what is here instead of replacing it.
+    const merge = parsed && parsed.merge === true
+    const deep = (a, b) => {
+      if (!plain(a) || !plain(b)) return b
+      const out = { ...a }
+      for (const k of Object.keys(b)) out[k] = deep(a[k], b[k])
+      return out
+    }
+    if (merge && state.persist) await refresh()
+    const final = {}
+    for (const c of Object.keys(clean)) {
+      final[c] = {}
+      for (const [id, doc] of Object.entries(clean[c])) final[c][id] = merge ? deep(state.data[c][id], doc) : doc
+    }
     if (state.persist) {
       try {
-        await api('POST', { op: 'import', collections: clean })
+        await api('POST', { op: 'import', collections: final })
       } catch {
         return toast("That didn't save. Try once more.")
       }
     }
     const next = blank()
-    for (const c of COLLECTIONS) next[c] = { ...state.data[c], ...(clean[c] || {}) }
+    for (const c of COLLECTIONS) next[c] = { ...state.data[c], ...(final[c] || {}) }
     adopt(next)
     saveLocal()
     setupCard()
+    if (merge) return toast('Caught up. ' + n + ' things brought over.')
     toast('Loaded ' + n + ' things. You are all moved in.')
   }
 
