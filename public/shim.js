@@ -5,8 +5,8 @@
    page itself did not have to change.
 
    Ready now:  db (saved data, on this device or in Homegirl storage)
-   Coming next: mcp (Gmail and Google Calendar through Google sign-in),
-                assets (photo and video uploads), sample, dictation */
+               mcp (Gmail and Google Calendar through her own Google sign-in)
+   Coming next: assets (photo and video uploads), sample, dictation */
 (() => {
   const COLLECTIONS = ['handle', 'worlds', 'wires', 'crew', 'activity', 'clips', 'orders', 'money', 'meta', 'dumps']
   const ID = /^[\w-]{1,64}$/
@@ -172,10 +172,157 @@
     }),
   }
 
+  /* ---------- Google: mail and calendars ---------- */
+  const E = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const google = { status: null, bySrv: {} }
+  const repaint = () => window.dispatchEvent(new Event('resize')) // the page redraws itself on resize
+
+  let statusAsk = null
+  function loadStatus(force) {
+    if (statusAsk && !force) return statusAsk
+    statusAsk = fetch('/api/google/status', { cache: 'no-store', credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((st) => {
+        google.status = st || { configured: false, storage: false, slots: [], down: true }
+        google.bySrv = {}
+        for (const s of google.status.slots || []) {
+          if (!s.email) continue
+          google.bySrv[s.mail] = s
+          google.bySrv[s.cal] = s
+        }
+        repaint()
+        return google.status
+      })
+    return statusAsk
+  }
+
+  const lines = {} // one request at a time per account, so Google never sees a burst
+  const naive = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/
+  function call(srv, tool, input) {
+    if (!google.bySrv[srv]) return Promise.reject({ code: 'server_not_connected' })
+    const body = { ...(input || {}) }
+    if (tool === 'list_events' || (tool === 'create_event' && !body.allDay)) {
+      // the page speaks in local clock time; Google wants an exact moment
+      for (const k of ['startTime', 'endTime']) if (naive.test(body[k] || '')) body[k] = new Date(body[k]).toISOString()
+      try {
+        body.timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+      } catch {}
+    }
+    const go = async () => {
+      let res
+      try {
+        res = await fetch('/api/mcp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ srv, tool, input: body }),
+          cache: 'no-store',
+          credentials: 'same-origin',
+        })
+      } catch {
+        throw { code: 'offline' }
+      }
+      if (res.status === 401) {
+        location.replace('/login')
+        throw { code: 'signed_out' }
+      }
+      const out = await res.json().catch(() => ({}))
+      if (!res.ok) throw { code: out.code || 'google_down' }
+      return { payload: out.payload }
+    }
+    const key = google.bySrv[srv].id
+    const next = (lines[key] || Promise.resolve()).then(go, go)
+    lines[key] = next.catch(() => {})
+    return next
+  }
+
+  const watchers = []
+  function runWatch(w) {
+    call(w.srv, w.tool, w.input).then(
+      (result) => w.cb({ type: 'data', result }),
+      (e) => w.cb({ type: 'error', code: e && e.code }),
+    )
+  }
+  const mcp = {
+    callTool: (srv, tool, input) => call(srv, tool, input),
+    watchTool(srv, tool, input, cb, opts) {
+      const w = { srv, tool, input, cb }
+      watchers.push(w)
+      runWatch(w)
+      setInterval(() => document.hidden || runWatch(w), Math.max((opts && opts.refetchInterval) || 600000, 60000))
+    },
+    invalidate(srv) {
+      watchers.filter((w) => w.srv === srv).forEach(runWatch)
+      return Promise.resolve()
+    },
+  }
+  document.addEventListener('visibilitychange', () => {
+    // coming back to the app after a while: catch up right away
+    if (document.hidden) return
+    if (Date.now() - (mcp.seen || 0) > 300000) watchers.forEach(runWatch)
+    mcp.seen = Date.now()
+  })
+  mcp.seen = Date.now()
+
+  state.googleHTML = () => {
+    const st = google.status
+    let body
+    if (!st) body = '<p class="s">Checking...</p>'
+    else if (st.down) body = '<p class="s">Could not check right now. Close this and try again.</p>'
+    else if (!st.configured) body = '<p class="s">Google sign-in needs its two keys added in Vercel first. The steps are in the README.</p>'
+    else if (!st.storage) body = '<p class="s">Connect storage to this project in Vercel first (Storage tab, Upstash Redis). That is where the connections are kept.</p>'
+    else
+      body =
+        st.slots
+          .map(
+            (s) =>
+              '<div class="row"><div><b>' + E(s.label) + '</b><span class="s">' + (s.email ? E(s.email) : 'Not connected') + '</span></div>' +
+              (s.email
+                ? '<button class="ghost sm" data-hg="gdisc" data-slot="' + E(s.id) + '">Disconnect</button>'
+                : '<a class="jelly sm" href="/api/google/start?slot=' + E(s.id) + '">Connect</a>') +
+              '</div>',
+          )
+          .join('') +
+        '<p class="s" style="margin-top:8px">Each one brings its mail and calendar. Homegirl reads, marks as read, sends only the replies you write, and adds calendar events. It never deletes mail.</p>'
+    return '<h2 style="font-size:19px;margin-top:14px">Google accounts</h2>' + body
+  }
+
+  async function gdisc(slot) {
+    try {
+      await fetch('/api/google/disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot }), credentials: 'same-origin' })
+    } catch {}
+    location.replace('/')
+  }
+
+  // Back from Google's sign-in screen: say how it went, then tidy the address.
+  const SAID = {
+    cancelled: 'No worries. Nothing was connected.',
+    already_used: 'That Google account already sits in another spot. Pick a different account for this one.',
+    missing_scope: 'Google needs both boxes checked, mail and calendar. Try again and allow both.',
+    no_storage: 'Connect storage in Vercel first, then come back.',
+    not_set_up: 'Google sign-in is not set up in Vercel yet.',
+  }
+  function afterGoogle() {
+    const q = new URLSearchParams(location.search).get('google')
+    if (!q) return
+    history.replaceState(null, '', location.pathname + location.hash)
+    loadStatus().then((st) => {
+      if (q.startsWith('connected.')) {
+        const s = (st.slots || []).find((x) => x.id === q.slice(10))
+        const left = (st.slots || []).filter((x) => !x.email).length
+        toast((s ? s.label + ' is connected' : 'Connected') + (left ? '. ' + left + ' to go.' : '. That is all five.'))
+        if (left) setTimeout(() => document.querySelector('#gear') && document.querySelector('#gear').click(), 900)
+      } else toast(SAID[q] || "That didn't go through. Try connecting again.")
+    })
+  }
+  document.addEventListener('DOMContentLoaded', afterGoogle)
+
   window.claude = {
     use(name) {
       if (name === 'db') return boot().then(() => db, () => db)
-      return Promise.resolve(null) // mail, calendar, uploads and the rest arrive in later steps
+      // mail and calendar switch on once at least one Google account is connected
+      if (name === 'mcp') return loadStatus().then(() => (Object.keys(google.bySrv).length ? mcp : null))
+      return Promise.resolve(null) // uploads, asking questions and talk-to-type arrive in later steps
     },
   }
 
@@ -266,6 +413,7 @@
     if (what === 'import') pickFile()
     else if (what === 'backup') backup()
     else if (what === 'logout') logout()
+    else if (what === 'gdisc') gdisc(t.dataset.slot)
   })
 
   /* A brand new install has nothing in it yet. Say so, with the one button that fixes it. */

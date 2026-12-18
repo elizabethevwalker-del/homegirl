@@ -1,17 +1,7 @@
-import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
-import { COOKIE, validToken } from '../../../lib/session'
+import { json, sameSite, signedIn } from '../../../lib/guard'
 import { hasStore, importAll, readAll, writeDoc } from '../../../lib/store'
 
 export const dynamic = 'force-dynamic'
-
-const json = (body, status = 200) =>
-  NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
-
-// proxy.js already checks the session. This checks again so the data can never be served without it.
-async function signedIn() {
-  return validToken((await cookies()).get(COOKIE)?.value)
-}
 
 export async function GET() {
   if (!(await signedIn())) return json({ error: 'signed_out' }, 401)
@@ -26,8 +16,7 @@ export async function GET() {
 
 export async function POST(request) {
   if (!(await signedIn())) return json({ error: 'signed_out' }, 401)
-  const origin = request.headers.get('origin')
-  if (origin && new URL(origin).host !== request.headers.get('host')) return json({ error: 'bad_origin' }, 403)
+  if (!sameSite(request)) return json({ error: 'bad_origin' }, 403)
   if (!hasStore()) return json({ persist: false })
 
   let body
