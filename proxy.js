@@ -8,6 +8,7 @@ const OPEN = new Set([
   '/privacy',
   '/terms',
   '/api/login',
+  '/api/cron/morning', // Vercel's own scheduler calls this; it returns nothing and runs at most once a day
   '/manifest.webmanifest',
   '/favicon.ico',
   '/img/logo.webp',

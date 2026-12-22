@@ -602,7 +602,32 @@
     else if (what === 'backup') backup()
     else if (what === 'logout') logout()
     else if (what === 'gdisc') gdisc(t.dataset.slot)
+    else if (what === 'travel') travelNow(true)
   })
+
+  /* ---------- travel: check the page against her real bookings ---------- */
+  async function travelNow(asked) {
+    if (state.travelBusy) return
+    state.travelBusy = true
+    repaint()
+    let code = ''
+    try {
+      const res = await fetch('/api/jobs/travel', { method: 'POST', credentials: 'same-origin' })
+      if (!res.ok) code = ((await res.json().catch(() => ({}))).code) || 'failed'
+    } catch {
+      code = 'offline'
+    }
+    state.travelBusy = false
+    await refresh()
+    repaint()
+    if (!asked) return
+    toast(!code ? 'Travel is checked and up to date.' : code === 'just_ran' ? 'I checked a few minutes ago. Give it a bit.' : code === 'not_ready' ? 'Connect storage and Google first.' : "I couldn't finish the travel check. Try again in a minute.")
+  }
+  // If the morning check has not run in the last 20 hours, run it when she opens the app.
+  setTimeout(() => {
+    const at = state.data.meta && state.data.meta.travelsync && state.data.meta.travelsync.at
+    if (state.persist && Object.keys(google.bySrv).length && (!at || Date.now() - new Date(at) > 20 * 36e5)) travelNow(false)
+  }, 15000)
 
   /* A brand new install has nothing in it yet. Say so, with the one button that fixes it. */
   function setupCard() {
