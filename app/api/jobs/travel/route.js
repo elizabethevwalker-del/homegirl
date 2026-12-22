@@ -4,7 +4,7 @@ import { hasStore, takeLock } from '../../../../lib/store'
 import { travelCheck } from '../../../../lib/travel'
 
 export const dynamic = 'force-dynamic'
-export const maxDuration = 120
+export const maxDuration = 300
 
 // "Check now" on the Travel page. Same check as the morning one, at most every 5 minutes.
 export async function POST(request) {

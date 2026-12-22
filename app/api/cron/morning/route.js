@@ -4,7 +4,7 @@ import { dropLock, hasStore, takeLock } from '../../../../lib/store'
 import { travelCheck } from '../../../../lib/travel'
 
 export const dynamic = 'force-dynamic'
-export const maxDuration = 120
+export const maxDuration = 300
 
 // Runs every morning from Vercel's scheduler (see vercel.json), before she opens the app.
 // It needs no login because it gives nothing back and can only run once in 20 hours, whoever calls it.
