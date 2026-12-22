@@ -14,12 +14,12 @@ export async function GET(request) {
   try {
     const out = await travelCheck(request)
     if (!out.ok) console.error('homegirl morning check:', out.why)
-    if (!out.ok) { await dropLock('am'); await takeLock('am', 600) }
+    if (!out.ok) { await dropLock('am'); await takeLock('am', 60) }
     return json({ ok: out.ok, ran: true, trips: out.trips, changed: out.changed, why: out.why })
   } catch (e) {
     console.error('homegirl morning check failed:', e?.code || e?.message || 'unknown')
     await dropLock('am').catch(() => {})
-    await takeLock('am', 600).catch(() => {})
+    await takeLock('am', 60).catch(() => {})
     return json({ ok: false, ran: true })
   }
 }
