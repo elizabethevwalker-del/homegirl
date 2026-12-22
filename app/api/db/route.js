@@ -2,6 +2,7 @@ import { json, sameSite, signedIn } from '../../../lib/guard'
 import { hasStore, importAll, readAll, version, writeDoc } from '../../../lib/store'
 
 export const dynamic = 'force-dynamic'
+const build = (process.env.VERCEL_GIT_COMMIT_SHA || 'local').slice(0, 7)
 
 export async function GET(request) {
   if (!(await signedIn())) return json({ error: 'signed_out' }, 401)
@@ -11,10 +12,10 @@ export async function GET(request) {
     const have = new URL(request.url).searchParams.get('v')
     if (have !== null) {
       const v = await version()
-      if (String(v) === have) return json({ persist: true, same: true, v })
+      if (String(v) === have) return json({ persist: true, same: true, v, build })
     }
     const { data, empty, v } = await readAll()
-    return json({ persist: true, empty, data, v })
+    return json({ persist: true, empty, data, v, build })
   } catch {
     return json({ error: 'store_down' }, 502)
   }

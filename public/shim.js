@@ -115,6 +115,11 @@
     asking = true
     try {
       const server = await api('GET', null, state.v === undefined ? '' : '?v=' + state.v)
+      // When a newer version of the app is live, load it, unless she is in the middle of typing.
+      if (server.build) {
+        if (!state.build) state.build = server.build
+        else if (state.build !== server.build && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') && !document.querySelector('dialog[open]')) return location.reload()
+      }
       if (server.persist && !server.same && !writing) {
         adopt({ ...blank(), ...server.data })
         saveLocal()

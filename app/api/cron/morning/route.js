@@ -14,7 +14,7 @@ export async function GET(request) {
   try {
     const out = await travelCheck(request)
     if (!out.ok) console.error('homegirl morning check:', out.why)
-    return json({ ok: out.ok, ran: true })
+    return json({ ok: out.ok, ran: true, trips: out.trips, changed: out.changed, why: out.why })
   } catch (e) {
     console.error('homegirl morning check failed:', e?.code || e?.message || 'unknown')
     return json({ ok: false, ran: true })
