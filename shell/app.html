@@ -26,6 +26,7 @@ a{color:var(--hot)}button{cursor:pointer}:focus-visible{outline:3px solid var(--
 .s{color:var(--soft);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(display-mode:standalone){.app{padding-top:max(14px,env(safe-area-inset-top))}}
+@media(max-width:760px){#mailbox .mtop{padding-top:calc(env(safe-area-inset-top,0px) + 14px);align-items:center}#mailbox .mtop [data-close]{flex:none;min-height:44px;padding:0 18px}#mailbox #m-reply{padding-bottom:env(safe-area-inset-bottom,0px)}dialog:not(#mailbox){max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)}}
 </style></head><body>
 <style>
 .app{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;max-width:1500px;margin:auto;padding:14px}
