@@ -255,7 +255,7 @@
 
   const watchers = []
   function runWatch(w) {
-    call(w.srv, w.tool, w.input).then(
+    return call(w.srv, w.tool, w.input).then(
       (result) => w.cb({ type: 'data', result }),
       (e) => w.cb({ type: 'error', code: e && e.code }),
     )
@@ -269,8 +269,8 @@
       setInterval(() => document.hidden || runWatch(w), Math.max((opts && opts.refetchInterval) || 600000, 60000))
     },
     invalidate(srv) {
-      watchers.filter((w) => w.srv === srv).forEach(runWatch)
-      return Promise.resolve()
+      // resolves once every list from that account has been fetched again
+      return Promise.all(watchers.filter((w) => w.srv === srv).map((w) => runWatch(w).catch(() => {})))
     },
   }
   document.addEventListener('visibilitychange', () => {
