@@ -27,13 +27,14 @@ export async function POST(request) {
         if (!PATH.test(pathname)) throw new Error('bad path')
         return {
           allowedContentTypes: ['image/*', 'video/*'],
-          maximumSizeInBytes: 40 * 1024 * 1024,
+          maximumSizeInBytes: 210 * 1024 * 1024,
           addRandomSuffix: false,
         }
       },
     })
     return json(out)
   } catch (e) {
+    console.error('homegirl upload refused:', String(e?.message || e).slice(0, 200))
     return json({ error: 'upload_refused' }, 400)
   }
 }

@@ -432,7 +432,7 @@
   const hex32 = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')
   const assets = {
     async upload(file, opts) {
-      if (file.size > 40 * 1024 * 1024) throw { code: 'too_large' }
+      if (file.size > 210 * 1024 * 1024) throw { code: 'too_large' }
       await loadUploader()
       const id = hex32()
       const type = (opts && opts.type) || file.type
