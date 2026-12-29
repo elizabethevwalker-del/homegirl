@@ -111,7 +111,7 @@ html.pto-open #menubtn{display:none}
 #ptobox p{margin:8px 0;color:#fff;overflow-wrap:anywhere}
 #ptobox .big{font-weight:700;font-size:17px}
 #ptobox .note{font-size:13px;opacity:.85}
-#ptobox .shead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#ptobox .shead{position:sticky;top:-20px;z-index:2;margin:-20px -20px 0;padding:18px 20px 10px;background:color-mix(in srgb,var(--p1) 55%,#2a0648);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 #ptobox .sx,#ptobox .sb{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;font:700 14px 'PTO Sans',sans-serif;text-decoration:none;cursor:pointer}
 #ptobox .sb.main{background:#fff;color:#7a0d5c;width:100%}
 #ptobox .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

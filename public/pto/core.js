@@ -142,6 +142,51 @@
     }
     return out.sort((x, y) => x.a - y.a)
   }
+  // Trip details, day by day. A saved booking that is already on the calendar is folded into that plan
+  // (calendar wins), one that is not gets its own row on its day, and one with no day goes to rest.
+  const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+  const DULL = new Set(['with', 'private', 'session', 'reservation', 'minute', 'flight', 'dinner', 'vegas', 'class', 'from', 'arrive', 'table', 'home'])
+  const words = (t) => String(t).toLowerCase().split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !DULL.has(x))
+  const mins = (t) => {
+    const m = /(\d{1,2})(?::(\d\d))?\s*([AP])M/i.exec(String(t))
+    return m ? (+m[1] % 12) * 60 + +(m[2] || 0) + (/p/i.test(m[3]) ? 720 : 0) : 1500
+  }
+  const flightNo = (t) => (/\b([A-Z][A-Z0-9])\s?#?(\d{2,4})\b/.exec(String(t)) || []).slice(1).join('')
+  function byDay(list, tiles, a, b) {
+    const rows = list.map((e, i) => ({ i, e, day: inZone(e.a, e.zone).day, at: e.all ? -1 : mins(clock(e.a, e.zone)), more: '' }))
+    const rest = []
+    for (const t of tiles || []) {
+      const m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/i.exec(t.v)
+      const md = m && '-' + pad(MON.indexOf(m[1].toLowerCase()) + 1) + '-' + pad(+m[2])
+      const day = md && [a.slice(0, 4) + md, b.slice(0, 4) + md].find((d) => d >= a && d <= b)
+      if (!day) {
+        rest.push(t)
+        continue
+      }
+      const stay = /hotel|stay|villa|airbnb|resort/i.test(t.k)
+      if (!stay) {
+        const no = /flight|outbound|return/i.test(t.k) && flightNo(t.v)
+        const mine = words(t.k)
+        const hit = rows
+          .filter((r) => r.e && !r.used && r.day === day)
+          .map((r) => ({ r, n: no ? +(flightNo(r.e.title) === no) : words(r.e.title).filter((x) => mine.includes(x)).length }))
+          .sort((x, y) => y.n - x.n)[0]
+        if (hit && hit.n) {
+          hit.r.used = true
+          if (no) hit.r.more = t.v.replace(/^.*?\b\d{1,2},\s*(?=\d{1,2}:)/, '')
+          continue
+        }
+      }
+      rows.push({ t, day, at: stay ? 1501 : mins(t.v), more: stay ? t.v : t.v.replace(m[0], '').replace(/^[\s,]+/, '') })
+    }
+    rows.sort((x, y) => (x.day === y.day ? x.at - y.at : x.day < y.day ? -1 : 1))
+    const days = []
+    for (const r of rows) {
+      if (!days.length || days[days.length - 1].day !== r.day) days.push({ day: r.day, rows: [] })
+      days[days.length - 1].rows.push(r)
+    }
+    return { days, rest }
+  }
   const nextTwo = (list, now) => list.filter((e) => !e.all && e.b > (now || new Date())).slice(0, 2)
 
   // ---------- what can't wait ----------
@@ -183,7 +228,7 @@
   }
   const rank = (list) => list.slice().sort((a, b) => REASONS[a.reason] - REASONS[b.reason])
 
-  const api = { ymd, addDays, date, valid, status, THEMES, themeFor, tripFor, plans, nextTwo, kindOf, clock, whenWords, inZone, PRO, dueWhileAway, judged, rank, FLIGHT }
+  const api = { ymd, addDays, date, valid, status, THEMES, themeFor, tripFor, plans, byDay, nextTwo, kindOf, clock, whenWords, inZone, PRO, dueWhileAway, judged, rank, FLIGHT }
   if (typeof module === 'object' && module.exports) module.exports = api
   root.PTOCore = api
 })(typeof window !== 'undefined' ? window : globalThis)

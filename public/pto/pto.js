@@ -318,14 +318,20 @@
     if (h !== painted) {
       layer.innerHTML = painted = h
     }
+    if (box.open && box.dataset.view === 'trip') tripSheet(true)
   }
 
   /* ---------- sheets ---------- */
-  function sheet(title, body) {
-    box.innerHTML = `<div class="shead"><h2>${E(title)}</h2><button class="sx" data-close aria-label="Close">Close</button></div>${body}`
+  let lastSheet = ''
+  function sheet(title, body, view, again) {
+    const inner = `<div class="shead"><h2>${E(title)}</h2><button class="sx" data-close aria-label="Close">Close</button></div>${body}`
+    box.dataset.view = view || ''
+    if (again && inner === lastSheet) return
+    const top = again ? box.scrollTop : 0
+    box.innerHTML = lastSheet = inner
     box.dataset.theme = scene().theme
     if (!box.open) box.showModal()
-    box.scrollTop = 0
+    box.scrollTop = top
   }
   const linkify = (t) => E(String(t || '').replace(/<[^>]+>/g, ' ').slice(0, 700))
   const maps = (l) => (l ? `<a class="sb" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(l)}">Directions</a>` : '')
@@ -336,7 +342,12 @@
       `<p class="big">${E(day)}<br>${E(C.clock(e.a, e.zone))}${e.b > e.a ? ' to ' + E(C.clock(e.b, e.kind === 'flight' ? undefined : e.zone)) : ''}</p>${e.location ? `<p>${E(e.location)}</p>` : ''}${e.note ? `<p class="note">${linkify(e.note)}</p>` : ''}<div class="btns">${maps(e.location)}${/^https:\/\//.test(e.url) ? `<a class="sb" target="_blank" rel="noopener" href="${E(e.url)}">Open in Calendar</a>` : ''}</div>`,
     )
   }
-  function tripSheet() {
+  let tripAt = 0
+  function tripSheet(again) {
+    if (!again) {
+      tripAt = +now()
+      setTimeout(() => box.open && box.dataset.view === 'trip' && tripSheet(true), 8200)
+    }
     const { theme, trip } = scene()
     if (!trip) return sheet(preview ? 'No trip saved there yet' : 'No trip on the books', `<p>${preview ? 'This is only the look.' : 'PTO at home. Your personal plans are under My stuff.'}</p>`)
     const a = trip.trip.date
@@ -347,30 +358,28 @@
     })
     const group = (title, rows) => (rows ? `<h3>${title}</h3>${rows}` : '')
     shown = list
-    // one section per day, in time order
-    const days = {}
-    list
-      .map((e, i) => [e, i])
-      .sort(([x], [y]) => x.a - y.a)
-      .forEach(([e, i]) => {
-        const d = C.inZone(e.a, e.zone).day
-        days[d] = (days[d] || '') + `<button class="srow" data-pto="event" data-i="${i}"><b>${E(e.title)}</b><span>${e.all ? 'All day' : E(C.clock(e.a, e.zone))}</span></button>`
-      })
-    const byDay = Object.keys(days)
-      .sort()
-      .map((d) => group(E(C.date(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })), days[d]))
-      .join('')
-    const tiles = (trip.tiles || []).map((t) => `<div class="srow static"><b>${E(t.k)}${t.t === 'good' ? '' : ' (still open)'}</b><span>${E(t.v)}</span></div>`).join('')
+    // Hold the list until every personal calendar has answered, so it never shows half a trip.
+    const ready = CALS.every(([x]) => PRO_CAL.has(x) || S.cal[x] || S.calErr[x]) || +now() - tripAt > 8000
+    const row = (r) =>
+      r.e
+        ? `<button class="srow" data-pto="event" data-i="${r.i}"><b>${E(r.e.title)}</b><span>${E(r.more || (r.e.all ? 'All day' : C.clock(r.e.a, r.e.zone)))}</span></button>`
+        : `<div class="srow static"><b>${E(r.t.k)}${r.t.t === 'good' ? '' : ' (still open)'}</b>${r.more ? `<span>${E(r.more)}</span>` : ''}</div>`
+    const { days, rest } = C.byDay(list, trip.tiles, a, b)
+    const byDay = ready
+      ? days.map((d) => group(E(C.date(d.day).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })), d.rows.map(row).join(''))).join('') +
+        group('Not on a day yet', rest.map((t) => row({ t, more: t.v })).join(''))
+      : '<p class="note">Getting your plans from your calendar...</p>'
     const mine = (S.handle || []).filter((h) => !h.done && !h.work && h.world === trip.name).map((h) => `<div class="srow static"><b>${E(h.title)}</b>${h.why ? `<span>${E(h.why)}</span>` : ''}</div>`).join('')
     const links = (trip.links || []).filter((l) => /^https:\/\//.test(l.url || '')).map((l) => `<a class="sb" target="_blank" rel="noopener" href="${E(l.url)}">${E(l.name)}</a>`).join('')
     sheet(
       trip.name,
       `<p class="big">${E(range(a, b))}</p>` +
         byDay +
-        group('Stay and bookings', tiles) +
         group('Remember', mine) +
         `<div class="btns"><button class="sb" data-pto="passes" data-id="${E(trip.id)}">Boarding passes</button>${links}</div>` +
         `<p class="note">Trip photos and memories aren't stored in Homegirl yet.</p>`,
+      'trip',
+      again,
     )
   }
   function urgentSheet() {
