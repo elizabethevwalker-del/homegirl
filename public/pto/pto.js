@@ -347,23 +347,26 @@
     })
     const group = (title, rows) => (rows ? `<h3>${title}</h3>${rows}` : '')
     shown = list
-    const rows = (kinds) =>
-      list
-        .map((e, i) => [e, i])
-        .filter(([e]) => kinds.includes(e.kind))
-        .map(([e, i]) => `<button class="srow" data-pto="event" data-i="${i}"><b>${E(e.title)}</b><span>${E(C.date(C.inZone(e.a, e.zone).day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }))}${e.all ? '' : ', ' + E(C.clock(e.a, e.zone))}</span></button>`)
-        .join('')
+    // one section per day, in time order
+    const days = {}
+    list
+      .map((e, i) => [e, i])
+      .sort(([x], [y]) => x.a - y.a)
+      .forEach(([e, i]) => {
+        const d = C.inZone(e.a, e.zone).day
+        days[d] = (days[d] || '') + `<button class="srow" data-pto="event" data-i="${i}"><b>${E(e.title)}</b><span>${e.all ? 'All day' : E(C.clock(e.a, e.zone))}</span></button>`
+      })
+    const byDay = Object.keys(days)
+      .sort()
+      .map((d) => group(E(C.date(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })), days[d]))
+      .join('')
     const tiles = (trip.tiles || []).map((t) => `<div class="srow static"><b>${E(t.k)}${t.t === 'good' ? '' : ' (still open)'}</b><span>${E(t.v)}</span></div>`).join('')
     const mine = (S.handle || []).filter((h) => !h.done && !h.work && h.world === trip.name).map((h) => `<div class="srow static"><b>${E(h.title)}</b>${h.why ? `<span>${E(h.why)}</span>` : ''}</div>`).join('')
     const links = (trip.links || []).filter((l) => /^https:\/\//.test(l.url || '')).map((l) => `<a class="sb" target="_blank" rel="noopener" href="${E(l.url)}">${E(l.name)}</a>`).join('')
     sheet(
       trip.name,
       `<p class="big">${E(range(a, b))}</p>` +
-        group('Flights', rows(['flight'])) +
-        group('Spa and wellness', rows(['spa', 'pilates', 'stretch'])) +
-        group('Dining', rows(['dinner'])) +
-        group('Shows and plans', rows(['show', 'plan'])) +
-        group('Getting around', rows(['car'])) +
+        byDay +
         group('Stay and bookings', tiles) +
         group('Remember', mine) +
         `<div class="btns"><button class="sb" data-pto="passes" data-id="${E(trip.id)}">Boarding passes</button>${links}</div>` +
