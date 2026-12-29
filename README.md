@@ -14,7 +14,7 @@ Changing `HOMEGIRL_PASSWORD` in Vercel (and redeploying) signs every device out.
 
 ## What works today
 
-- Every page from the original: Today, Mail, Money, Travel, Orders, Content, Calm, What's tea, brain dump, settings.
+- Every page from the original: Today, Mail, Money, Travel, Orders, Studio, Content, Calm, What's tea, brain dump, settings.
 - The same look, day and night skins included.
 - Login. Nothing on the site loads without it except the login screen itself.
 - Saved data. Without storage connected, data is kept on the device you use. With storage connected, every device shows the same thing.

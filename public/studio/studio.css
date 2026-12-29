@@ -1,0 +1,10 @@
+#v-studio .stq{font-size:21px;line-height:1.2;margin:2px 0 6px}
+#v-studio .stw{font-weight:700;margin-top:10px}
+#v-studio .stf{margin-top:10px}
+#v-studio .stf textarea{width:100%}
+#v-studio .card .end{flex-wrap:wrap}
+#v-studio .row .tag{margin-left:auto;flex:none}
+#v-studio .st-hot{color:#fff;background:#b8105c}
+#v-studio .st-good{color:#0c5a35;background:#d5f3e2}
+#v-studio .st-wait{color:#6b2346;background:#fbdcea}
+a.row.stl{color:inherit;text-decoration:none}
