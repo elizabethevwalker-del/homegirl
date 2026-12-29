@@ -185,3 +185,7 @@ html.pto-open #menubtn{display:none}
 }
 @media (prefers-reduced-transparency:reduce){#pto[data-skin=dream] :is(.mode,.workbtn,.pcard,.capsule,.quiet){background:rgba(139,109,158,.85);backdrop-filter:none;-webkit-backdrop-filter:none}}
 #pto[data-skin=dream] :is(.pcard,.capsule,.quiet,.mode,.workbtn)::after{content:none}
+/* dates sit over the sun: give them their own tinted glass so they read at a glance */
+#pto[data-skin=dream] .dates{width:auto;margin-top:8px;padding:6px 16px;border-radius:99px;font-size:13px;font-weight:600;text-shadow:none;background:rgba(88,42,96,.62);border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#pto[data-skin=dream] .dates::before,#pto[data-skin=dream] .dates::after{content:none}
+@media (max-height:740px){#pto[data-skin=dream] .dates{margin-top:6px;padding:4px 14px;font-size:12px}}
