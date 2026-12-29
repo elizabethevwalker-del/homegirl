@@ -123,8 +123,8 @@ html.pto-open #menubtn{display:none}
 #ptobox label{display:grid;gap:4px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 #ptobox input,#ptobox select{width:100%;min-width:0;min-height:46px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.45);background:#fff;color:#3a0b45;font:500 16px 'PTO Sans',sans-serif;box-sizing:border-box}
 
-@media (max-height:700px){#pto .brand{min-height:58px}#pto .word{width:190px}#pto .charm2{width:56px}#pto .chip{min-height:36px;padding:5px 14px}#pto header{gap:4px}#pto .center{min-height:104px;padding:0}#pto .art{width:min(52%,190px)}#pto .cards{gap:8px}#pto .pcard{min-height:56px;padding-block:6px}#pto .tile{width:40px;height:40px}#pto .capsule{margin-top:8px;min-height:46px;padding-block:5px}#pto .quiet{margin-top:8px;min-height:46px;padding-block:7px}#pto .foot{min-height:56px}#pto .dice{width:104px}}
 @media (max-height:740px){#pto .brand{min-height:68px}#pto .word{width:220px}#pto .charm2{width:66px}#pto .center{min-height:170px;padding:2px 0}#pto .art{width:min(72%,280px)}#pto .pcard{min-height:62px}#pto .foot{min-height:80px}#pto .dice{width:140px}}
+@media (max-height:700px){#pto .brand{min-height:58px}#pto .word{width:190px}#pto .charm2{width:56px}#pto .chip{min-height:36px;padding:5px 14px}#pto header{gap:4px}#pto .center{min-height:104px;padding:0}#pto .art{width:min(52%,190px)}#pto .cards{gap:8px}#pto .pcard{min-height:56px;padding-block:6px}#pto .tile{width:40px;height:40px}#pto .capsule{margin-top:8px;min-height:46px;padding-block:5px}#pto .quiet{margin-top:8px;min-height:46px;padding-block:7px}#pto .foot{min-height:56px}#pto .dice{width:104px}}
 @keyframes ptoin{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:none}}
 @keyframes ptodrift{from{transform:translateX(-8px) scale(1.04)}to{transform:translateX(8px) scale(1.04)}}
 @keyframes ptofloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
