@@ -254,10 +254,11 @@
           ? "Couldn't reach your calendar just now."
           : 'Nothing planned. Keep it that way.'
     const until = pto && C.valid(pto) ? nice(pto.to) : ''
-    return `<div class="bg" aria-hidden="true">${ribbons}<i class="glow g1"></i><i class="glow g2"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
+    return `<div class="bg" aria-hidden="true">${ribbons}<i class="glow g1"></i><i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i><i class="bub b4"></i><i class="glow g2"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
     <div class="stage">
-      <header><img class="word" src="/pto/wordmark.webp" alt="Homegirl"><button class="glass chip" data-pto="controls" aria-label="PTO Mode settings">${ico('plane')}<span>PTO MODE</span></button>
-      <button class="glass orbbtn" data-pto="work">${ico('case')}<span>SHOW<br>WORK</span></button></header>
+      <header><div class="brand"><img class="word" src="/img/logo.webp" alt="Homegirl"><img class="charm2" src="/img/charm.webp" alt=""></div>
+      <div class="hbtns"><button class="glass chip" data-pto="controls" aria-label="PTO Mode settings">${ico('plane')}<span>PTO MODE</span></button>
+      <button class="glass chip workbtn" data-pto="work">${ico('case')}<span>SHOW WORK</span></button></div></header>
       ${preview ? `<button class="glass prev" data-pto="endpreview">Preview: ${E(th.label)}${isSample ? ' (sample)' : ''}. Tap to close</button>` : ''}
       <button class="center" data-pto="trip" aria-label="Open ${E(title)} trip details">${art}</button>
       <div class="cards" aria-label="What's happening next">${shown.map(nextCard).join('') || `<p class="glass pempty">${empty}</p>`}</div>
