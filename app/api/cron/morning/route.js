@@ -10,16 +10,16 @@ export const maxDuration = 300
 // It needs no login because it gives nothing back and can only run once in 20 hours, whoever calls it.
 export async function GET(request) {
   if (!hasStore() || !ready()) return json({ ok: false })
-  if (!(await takeLock('daily', 20 * 3600))) return json({ ok: true, ran: false })
+  if (!(await takeLock('daily-2', 20 * 3600))) return json({ ok: true, ran: false })
   try {
     const out = await travelCheck(request)
     if (!out.ok) console.error('homegirl morning check:', out.why)
-    if (!out.ok) { await dropLock('daily'); await takeLock('daily', 60) }
+    if (!out.ok) { await dropLock('daily-2'); await takeLock('daily-2', 60) }
     return json({ ok: out.ok, ran: true, trips: out.trips, changed: out.changed, why: out.why })
   } catch (e) {
     console.error('homegirl morning check failed:', e?.code || e?.message || 'unknown')
-    await dropLock('daily').catch(() => {})
-    await takeLock('daily', 60).catch(() => {})
+    await dropLock('daily-2').catch(() => {})
+    await takeLock('daily-2', 60).catch(() => {})
     return json({ ok: false, ran: true })
   }
 }

@@ -1,3 +1,11 @@
 {
-  "crons": [{ "path": "/api/cron/morning", "schedule": "0 13 * * *" }]
+  "schedules": {
+    "morning": { "schedule": "0 13 * * *", "path": "/api/cron/morning", "requestMethod": "GET" },
+    "work-hours": {
+      "schedule": "0 8-18 * * 1-5",
+      "timezone": "America/Chicago",
+      "path": "/api/cron/hourly",
+      "requestMethod": "GET"
+    }
+  }
 }
