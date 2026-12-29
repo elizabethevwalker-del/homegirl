@@ -10,6 +10,7 @@ const OPEN = new Set([
   '/api/login',
   '/api/cron/morning', // Vercel's own scheduler calls this; it returns nothing and runs at most once a day
   '/api/cron/hourly', // same, at most once every 10 minutes
+  '/api/updates', // her AIs post here; the route checks their key and gives nothing back
   '/manifest.webmanifest',
   '/favicon.ico',
   '/img/logo.webp',
