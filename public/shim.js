@@ -130,6 +130,21 @@
     asking = false
   }
   setInterval(refresh, 10000)
+
+  // Every time the page opens or comes back to the front, look at the calendar again for flight changes.
+  let flown = 0
+  async function checkFlights() {
+    if (document.hidden || Date.now() - flown < 20000) return
+    flown = Date.now()
+    try {
+      const res = await fetch('/api/jobs/flights', { method: 'POST', cache: 'no-store', credentials: 'same-origin' })
+      if (res.ok) refresh()
+    } catch {}
+  }
+  boot().then(checkFlights)
+  document.addEventListener('visibilitychange', checkFlights)
+  window.addEventListener('focus', checkFlights)
+  window.addEventListener('pageshow', checkFlights)
   document.addEventListener('visibilitychange', () => document.hidden || refresh())
   window.addEventListener('focus', refresh)
   window.addEventListener('pageshow', refresh)
