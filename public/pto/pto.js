@@ -278,17 +278,20 @@
     const calm = q.text === 'Nothing. Go be on vacation.'
     const line = calm ? 'Nothing. Enjoy your time off.' : q.text
     const note = calm && !/not reached/.test(q.sub) ? '' : q.sub
-    return `<div class="bg" aria-hidden="true"><img class="scene" src="${th.scene}" alt=""><i class="haze h1"></i><i class="haze h2"></i><i class="shimmer"></i><i class="soap o1"></i><i class="soap o2"></i><i class="soap o3"></i></div>
+    const art = title === 'Puerto Vallarta'
+      ? `<img class="dest-title" src="/pto/title.png" alt="Puerto Vallarta">`
+      : `<span class="script">${lines.map((l) => `<span>${E(l)}</span>`).join('<br>')}</span>`
+    return `<div class="bg" aria-hidden="true"></div>
     <div class="stage">
-      <header><span class="script mark">Homegirl</span>
-        <button class="glass workbtn" data-pto="work" aria-label="Show Work">${ico('case')}<small>Work</small></button>
-        <button class="glass mode" data-pto="controls" aria-label="PTO Mode settings">${ico('plane')}<span>PTO Mode</span></button></header>
-      ${preview ? `<button class="glass prev" data-pto="endpreview">Preview: ${E(th.label)}${isSample ? ' (sample)' : ''}. Tap to close</button>` : ''}
-      <button class="dest" data-pto="trip" aria-label="${E('Open ' + title + ' trip details' + (dates ? ', ' + dates : ''))}"><span class="script">${lines.map((l) => `<span>${E(l)}</span>`).join('')}</span>${dates ? `<span class="when">${E(dates)}</span>` : ''}</button>
-      <div class="cards" aria-label="What's happening next">${shown.map(nextCard).join('') || `<p class="glass pempty">${empty}</p>`}</div>
-      <button class="glass capsule" data-pto="controls">${ico('cal')}<span>${until ? 'PTO until ' + E(m(pto.to)) : 'PTO not scheduled'}</span></button>
-      <button class="glass quiet${q.text && urgent().items.length && !preview ? ' on' : ''}" data-pto="urgent">${ico('bell')}<span><em>Only if it can't wait</em>${line ? '<strong>' + E(line) + '</strong>' : ''}${note ? `<small>${E(note)}</small>` : ''}</span></button>
-      <button class="stuff" data-pto="personal"><i></i>My Stuff</button>
+      <header class="header"><img class="wordmark" src="/pto/wordmark.png" alt="Homegirl">
+        <div class="controls"><button class="mode" data-pto="controls" aria-label="PTO Mode settings">${ico('plane')}<span>PTO Mode</span></button>
+        <button class="workbtn" data-pto="work">${ico('case')}<span>Show Work</span></button></div></header>
+      ${preview ? `<button class="prev" data-pto="endpreview">Preview: ${E(th.label)}${isSample ? ' (sample)' : ''}. Tap to close</button>` : ''}
+      <button class="dest" data-pto="trip" aria-label="${E('Open ' + title + ' trip details' + (dates ? ', ' + dates : ''))}">${art}${dates ? `<span class="dates">${E(dates)}</span>` : ''}</button>
+      <div class="cards" aria-label="What's happening next">${shown.map(nextCard).join('') || `<p class="pempty">${empty}</p>`}</div>
+      <button class="capsule" data-pto="controls">${ico('cal')}<i class="sep"></i><span class="two">${until ? '<span>PTO until</span><span>' + E(m(pto.to)) + '</span>' : '<span>PTO not</span><span>scheduled</span>'}</span></button>
+      <button class="quiet${q.text && urgent().items.length && !preview ? ' on' : ''}" data-pto="urgent">${ico('bell')}<span class="say"><em>Only if it can't wait:</em>${line ? '<strong>' + E(line) + '</strong>' : ''}${note ? `<small>${E(note)}</small>` : ''}</span></button>
+      <button class="stuff" data-pto="personal">My Stuff</button>
     </div>`
   }
 
