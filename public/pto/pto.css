@@ -5,7 +5,7 @@
 
 /* one set of colors per destination */
 #pto,#ptobox{--p1:#ff2f9e;--p2:#ff5cc0;--p3:#6a1697;--p4:#2a0648;--gold:#ffd98a}
-#pto[data-theme=vallarta],#ptobox[data-theme=vallarta]{--p1:#ff6f7d;--p2:#ffa08f;--p3:#8a58c9;--p4:#14606e;--gold:#ffe1b8}
+#pto[data-theme=vallarta],#ptobox[data-theme=vallarta]{--p1:#b79ce6;--p2:#f2b3cd;--p3:#8a80d4;--p4:#4a438c;--gold:#ffe4d0}
 #pto[data-theme=home],#ptobox[data-theme=home]{--p1:#e76bc4;--p2:#f2a6e6;--p3:#8d67d6;--p4:#3c2476;--gold:#ffe6f6}
 
 html.pto-open,html.pto-open body{overflow:hidden}
@@ -131,3 +131,60 @@ html.pto-open #menubtn{display:none}
 @keyframes ptotwinkle{0%,100%{opacity:.25;scale:.7}50%{opacity:1;scale:1.100}}
 @keyframes ptobulb{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){#pto,#pto *,#ptobox[open]{animation:none!important;transition:none!important}}
+
+/* ---------- dream skin: scenery first, glass floating on it ---------- */
+@font-face{font-family:'PTO Allura';src:url(allura.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'PTO Inter';src:url(inter-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'PTO Inter';src:url(inter-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'PTO Inter';src:url(inter-600.woff2) format('woff2');font-weight:600;font-display:swap}
+#pto[data-skin=dream]{background:#8f89db;font-family:-apple-system,BlinkMacSystemFont,'PTO Inter',system-ui,sans-serif}
+#pto[data-skin=dream] .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+#pto[data-skin=dream] .stage{padding:calc(env(safe-area-inset-top,0px) + 10px) 26px calc(env(safe-area-inset-bottom,0px) + 4px)}
+#pto[data-skin=dream] .script{font-family:'PTO Allura',cursive;font-weight:400}
+#pto[data-skin=dream] .glass{color:#fff;text-shadow:0 1px 8px rgba(70,45,120,.55);
+  background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,214,240,.07) 40%,rgba(196,205,255,.08) 70%,rgba(255,226,214,.2));
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4),inset 3px 5px 12px -7px rgba(255,255,255,.95),inset -4px -6px 14px -8px rgba(255,200,230,.9),0 10px 26px -14px rgba(60,40,120,.55);
+  -webkit-backdrop-filter:blur(9px) saturate(1.25) brightness(1);backdrop-filter:blur(9px) saturate(1.25) brightness(1)}
+#pto[data-skin=dream] .glass::before{padding:1px;background:linear-gradient(120deg,rgba(255,255,255,.95),rgba(190,235,255,.55) 18%,rgba(255,255,255,.12) 44%,rgba(214,190,255,.4) 62%,rgba(255,200,226,.85) 82%,rgba(255,233,190,.9))}
+#pto[data-skin=dream] .glass::after{display:none}
+#pto[data-skin=dream] header{display:flex;flex-direction:column;align-items:center;gap:4px}
+#pto[data-skin=dream] .mark{font-size:47px;line-height:1.1;text-shadow:0 0 18px rgba(255,235,250,.55),0 2px 10px rgba(80,50,140,.45)}
+#pto[data-skin=dream] .workbtn{position:absolute;right:-12px;top:4px;width:52px;height:52px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
+#pto[data-skin=dream] .workbtn small{font-size:9px;font-weight:500;letter-spacing:.06em}
+#pto[data-skin=dream] .workbtn .pi{width:18px;height:18px}
+#pto[data-skin=dream] .mode{display:flex;align-items:center;gap:7px;min-height:32px;padding:5px 16px;border-radius:99px;font-size:10.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+#pto[data-skin=dream] .mode::before{padding:1px}
+#pto[data-skin=dream] .mode .pi{width:13px;height:13px;fill:currentColor;stroke:none}
+#pto[data-skin=dream] .dest{flex:1 0 auto;min-height:250px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:none;border:0;padding:clamp(14px,5vh,48px) 0 0}
+#pto[data-skin=dream] .dest .script{display:flex;flex-direction:column;align-items:center;font-size:clamp(70px,23vw,94px);line-height:.82;padding-top:8px;text-shadow:0 0 22px rgba(255,226,244,.75),0 3px 14px rgba(94,60,150,.45)}
+#pto[data-skin=dream] .dest .script span:first-child:not(:only-child){transform:translateX(-12px)}
+#pto[data-skin=dream] .dest .script span+span{transform:translateX(12px)}
+#pto[data-skin=dream] .when{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:11.5px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;text-shadow:0 1px 8px rgba(70,45,120,.65)}
+#pto[data-skin=dream] .when::before,#pto[data-skin=dream] .when::after{content:'';width:30px;height:1px;background:rgba(255,255,255,.75)}
+#pto[data-skin=dream] .cards{gap:10px;max-width:330px}
+#pto[data-skin=dream] .pcard{min-height:62px;padding:9px 14px 9px 10px;border-radius:22px;gap:12px}
+#pto[data-skin=dream] .tile{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.45);box-shadow:none}
+#pto[data-skin=dream] .tile .pi{width:22px;height:22px;stroke-width:1.4}
+#pto[data-skin=dream] .pt b{font-weight:500;font-size:12px;letter-spacing:.15em;line-height:1.5}
+#pto[data-skin=dream] .pcard>.pi{width:18px;height:18px}
+#pto[data-skin=dream] .pempty{font-weight:500;font-size:14px;padding:18px}
+#pto[data-skin=dream] .capsule{margin-top:12px;min-height:44px;padding:8px 22px;gap:10px;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+#pto[data-skin=dream] .capsule .pi{width:18px;height:18px}
+#pto[data-skin=dream] .quiet{max-width:330px;margin-top:12px;min-height:48px;padding:9px 16px;border-radius:20px;gap:12px}
+#pto[data-skin=dream] .quiet .pi{width:18px;height:18px}
+#pto[data-skin=dream] .quiet em{display:block;font-size:11px;font-weight:500;letter-spacing:.04em;opacity:.9}
+#pto[data-skin=dream] .quiet strong{display:block;font-size:13px;font-weight:500}
+#pto[data-skin=dream] .quiet small{font-size:11px}
+#pto[data-skin=dream] .stuff{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:48px;margin-top:8px;padding:7px 30px;background:none;border:0;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 8px rgba(50,30,100,.8)}
+#pto[data-skin=dream] .stuff i{width:34px;height:3px;border-radius:9px;background:rgba(255,255,255,.75)}
+#pto[data-skin=dream] .haze{position:absolute;width:75%;height:11%;border-radius:50%;filter:blur(34px);background:rgba(255,224,240,.5);animation:ptocloud 38s ease-in-out infinite alternate}
+#pto[data-skin=dream] .h1{left:-25%;top:36%}#pto[data-skin=dream] .h2{right:-28%;top:17%;opacity:.55;animation-duration:52s;animation-direction:alternate-reverse}
+#pto[data-skin=dream] .shimmer{position:absolute;left:-6%;right:-6%;top:58%;bottom:0;mix-blend-mode:soft-light;opacity:.55;
+  background:repeating-linear-gradient(178deg,transparent 0 9px,rgba(255,240,225,.7) 10px,transparent 12px 23px);
+  -webkit-mask:radial-gradient(45% 60% at 50% 30%,#000,transparent);mask:radial-gradient(45% 60% at 50% 30%,#000,transparent);animation:ptoripple 7s ease-in-out infinite alternate}
+#pto[data-skin=dream] .soap{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0 5%,transparent 16%),radial-gradient(circle,transparent 55%,rgba(190,225,255,.25) 70%,rgba(255,200,235,.45) 82%,rgba(255,240,200,.5) 94%,transparent);animation:ptorise 17s ease-in-out infinite}
+#pto[data-skin=dream] .o1{width:30px;height:30px;left:7%;top:33%}#pto[data-skin=dream] .o2{width:16px;height:16px;right:9%;top:24%;animation-delay:-6s}#pto[data-skin=dream] .o3{width:22px;height:22px;right:5%;top:52%;animation-delay:-11s}
+@keyframes ptocloud{from{translate:-5% 0}to{translate:12% 0}}
+@keyframes ptoripple{from{translate:-7px 0}to{translate:7px 5px}}
+@keyframes ptorise{0%,100%{translate:0 0}50%{translate:6px -22px}}
+@media (max-height:740px){#pto[data-skin=dream] .mark{font-size:36px}#pto[data-skin=dream] .dest{min-height:150px;padding-top:6px}#pto[data-skin=dream] .dest .script{font-size:62px}#pto[data-skin=dream] .when{margin-top:12px}#pto[data-skin=dream] .pcard{min-height:54px;padding-block:5px}#pto[data-skin=dream] .tile{width:38px;height:38px}#pto[data-skin=dream] .capsule{min-height:40px;margin-top:8px}#pto[data-skin=dream] .quiet{margin-top:8px}#pto[data-skin=dream] .stuff{margin-top:2px}}

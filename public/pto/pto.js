@@ -254,6 +254,7 @@
           ? "Couldn't reach your calendar just now."
           : 'Nothing planned. Keep it that way.'
     const until = pto && C.valid(pto) ? nice(pto.to) : ''
+    if (th.skin === 'dream') return dream({ th, trip, title, q, empty, until, isSample })
     return `<div class="bg" aria-hidden="true">${ribbons}<i class="glow g1"></i><i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i><i class="bub b4"></i><i class="glow g2"></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
     <div class="stage">
       <header><div class="brand"><img class="word" src="/img/logo.webp" alt="Homegirl"><img class="charm2" src="/img/charm.webp" alt=""></div>
@@ -268,6 +269,29 @@
     </div>`
   }
 
+  // The quiet, scenic version: the destination is the picture and the controls float on it.
+  function dream({ th, trip, title, q, empty, until, isSample }) {
+    const m = (s) => nice(s, { month: 'short', day: 'numeric' })
+    const dates = trip ? (trip.trip.end && trip.trip.end !== trip.trip.date ? m(trip.trip.date) + ' to ' + m(trip.trip.end) : m(trip.trip.date)) : preview ? 'Sample dates' : ''
+    const words = title.split(' ')
+    const lines = words.length > 1 && title.length > 11 ? [words[0], words.slice(1).join(' ')] : [title]
+    const calm = q.text === 'Nothing. Go be on vacation.'
+    const line = calm ? 'Nothing. Enjoy your time off.' : q.text
+    const note = calm && !/not reached/.test(q.sub) ? '' : q.sub
+    return `<div class="bg" aria-hidden="true"><img class="scene" src="${th.scene}" alt=""><i class="haze h1"></i><i class="haze h2"></i><i class="shimmer"></i><i class="soap o1"></i><i class="soap o2"></i><i class="soap o3"></i></div>
+    <div class="stage">
+      <header><span class="script mark">Homegirl</span>
+        <button class="glass workbtn" data-pto="work" aria-label="Show Work">${ico('case')}<small>Work</small></button>
+        <button class="glass mode" data-pto="controls" aria-label="PTO Mode settings">${ico('plane')}<span>PTO Mode</span></button></header>
+      ${preview ? `<button class="glass prev" data-pto="endpreview">Preview: ${E(th.label)}${isSample ? ' (sample)' : ''}. Tap to close</button>` : ''}
+      <button class="dest" data-pto="trip" aria-label="${E('Open ' + title + ' trip details' + (dates ? ', ' + dates : ''))}"><span class="script">${lines.map((l) => `<span>${E(l)}</span>`).join('')}</span>${dates ? `<span class="when">${E(dates)}</span>` : ''}</button>
+      <div class="cards" aria-label="What's happening next">${shown.map(nextCard).join('') || `<p class="glass pempty">${empty}</p>`}</div>
+      <button class="glass capsule" data-pto="controls">${ico('cal')}<span>${until ? 'PTO until ' + E(m(pto.to)) : 'PTO not scheduled'}</span></button>
+      <button class="glass quiet${q.text && urgent().items.length && !preview ? ' on' : ''}" data-pto="urgent">${ico('bell')}<span><em>Only if it can't wait</em>${line ? '<strong>' + E(line) + '</strong>' : ''}${note ? `<small>${E(note)}</small>` : ''}</span></button>
+      <button class="stuff" data-pto="personal"><i></i>My Stuff</button>
+    </div>`
+  }
+
   let painted = ''
   function paint() {
     const on = !!preview || (active() && view === 'pto' && !S.showWork)
@@ -278,7 +302,7 @@
     const meta = document.querySelector('meta[name=theme-color]')
     if (meta) {
       meta.dataset.day ||= meta.content
-      meta.content = on ? '#b3126f' : meta.dataset.day
+      meta.content = on ? C.THEMES[scene().theme].tint || '#b3126f' : meta.dataset.day
     }
     const pill = active() && !on
     back.hidden = !pill
@@ -286,6 +310,7 @@
     if (!on) return
     const s = scene()
     layer.dataset.theme = s.theme
+    layer.dataset.skin = C.THEMES[s.theme].skin || ''
     const h = html()
     if (h !== painted) {
       layer.innerHTML = painted = h

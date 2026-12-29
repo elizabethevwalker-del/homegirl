@@ -24,7 +24,7 @@
   // Add a destination here and it gets its own look. Nothing else needs a new screen.
   const THEMES = {
     vegas: { label: 'Las Vegas', title: 'Las Vegas', match: /vegas/i, zone: 'America/Los_Angeles', art: 'marquee', props: 'dice' },
-    vallarta: { label: 'Puerto Vallarta', title: 'Puerto Vallarta', match: /vallarta|cabo|canc[uú]n|tulum|punta mita|sayulita|riviera/i, zone: 'America/Mexico_City', art: 'coast', props: 'shells' },
+    vallarta: { label: 'Puerto Vallarta', title: 'Puerto Vallarta', match: /vallarta|cabo|canc[uú]n|tulum|punta mita|sayulita|riviera/i, zone: 'America/Mexico_City', art: 'coast', props: 'shells', skin: 'dream', scene: '/pto/vallarta.webp', tint: '#837ed8' },
     home: { label: 'PTO at home', title: 'Home', match: /(?!)/, zone: '', art: 'home', props: 'pearls' },
   }
   function themeFor(p, trip) {
