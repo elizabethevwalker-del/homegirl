@@ -1,0 +1,120 @@
+@font-face{font-family:'PTO Script';src:url(script.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'PTO Sans';src:url(figtree-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'PTO Sans';src:url(figtree-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'PTO Sans';src:url(figtree-800.woff2) format('woff2');font-weight:800;font-display:swap}
+
+/* one set of colors per destination */
+#pto,#ptobox{--p1:#ff2f9e;--p2:#ff5cc0;--p3:#6a1697;--p4:#2a0648;--gold:#ffd98a}
+#pto[data-theme=vallarta],#ptobox[data-theme=vallarta]{--p1:#ff6f7d;--p2:#ffa08f;--p3:#8a58c9;--p4:#14606e;--gold:#ffe1b8}
+#pto[data-theme=home],#ptobox[data-theme=home]{--p1:#e76bc4;--p2:#f2a6e6;--p3:#8d67d6;--p4:#3c2476;--gold:#ffe6f6}
+
+html.pto-open,html.pto-open body{overflow:hidden}
+html.pto-open #menubtn{display:none}
+#pto{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;color:#fff;font-family:'PTO Sans',Figtree,system-ui,sans-serif;
+  background:radial-gradient(120% 70% at 80% 8%,var(--p1),transparent 70%),radial-gradient(90% 60% at 0% 55%,var(--p3),transparent 75%),linear-gradient(175deg,var(--p1) 0%,var(--p3) 45%,var(--p4) 78%,var(--p1) 115%);animation:ptoin .5s cubic-bezier(.2,.8,.2,1)}
+#pto[hidden],#ptoback[hidden]{display:none}
+#pto button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pto button:focus-visible,#ptoback:focus-visible,#ptobox :focus-visible{outline:3px solid #fff;outline-offset:3px}
+#pto .bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#pto .rib{position:absolute;left:0;width:100%;filter:drop-shadow(0 0 18px rgba(255,150,220,.45))}
+#pto .rib.top{top:0;height:34%;animation:ptodrift 14s ease-in-out infinite alternate}
+#pto .rib.bot{bottom:0;height:24%;animation:ptodrift 11s ease-in-out infinite alternate-reverse}
+#pto .glow{position:absolute;width:260px;height:260px;border-radius:50%;filter:blur(60px);opacity:.55;background:var(--p2)}
+#pto .g1{right:-110px;top:30%}#pto .g2{left:-130px;bottom:6%}
+#pto .spark{position:absolute;width:12px;height:12px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:ptotwinkle 3.400s ease-in-out infinite}
+#pto .spark.s1{left:9%;top:19%}#pto .spark.s2{right:11%;top:46%;animation-delay:1.1s}#pto .spark.s3{left:20%;bottom:13%;animation-delay:2.2s;width:8px;height:8px}
+
+#pto .stage{position:relative;max-width:440px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#pto .glass{position:relative;border:1px solid rgba(255,255,255,.42);
+  background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 38%,rgba(255,110,200,.14) 70%,rgba(255,255,255,.22));
+  box-shadow:inset 0 1.500px 0 rgba(255,255,255,.75),inset 0 -10px 22px rgba(255,120,210,.22),0 14px 30px rgba(40,0,60,.34);
+  -webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7)}
+#pto .glass::after{content:'';position:absolute;left:7%;right:30%;top:2px;height:32%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,0));pointer-events:none}
+#pto button.glass,#pto .center,#pto .soft{transition:transform .18s cubic-bezier(.3,1.600,.5,1)}
+#pto button.glass:active,#pto .center:active,#pto .soft:active{transform:scale(.965)}
+#pto .pi,#ptoback .pi{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+
+#pto header{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;padding-top:4px}
+#pto .word{width:min(188px,48vw);height:auto;filter:drop-shadow(0 6px 14px rgba(60,0,70,.45))}
+#pto .chip{display:flex;align-items:center;gap:9px;min-height:40px;padding:8px 20px;border-radius:99px;font-weight:700;font-size:13px;letter-spacing:.2em}
+#pto .chip .pi{width:18px;height:18px;fill:currentColor;stroke:none}
+#pto .orbbtn{position:absolute;right:-6px;top:0;width:66px;height:66px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;font-weight:700;letter-spacing:.14em;line-height:1.25}
+#pto .orbbtn .pi{width:20px;height:20px}
+#pto .prev{margin-top:10px;border-radius:99px;min-height:40px;padding:8px 16px;font-size:13px;font-weight:700}
+
+#pto .center{flex:1 0 auto;display:flex;align-items:center;justify-content:center;width:100%;min-height:210px;background:none;border:0;padding:8px 0}
+#pto .art{width:min(80%,330px);height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,70,190,.65)) drop-shadow(0 18px 26px rgba(30,0,50,.45))}
+#pto .art text{text-anchor:middle;fill:#fff;font-family:'PTO Sans',sans-serif}
+#pto .art .mk{font-size:16px;font-weight:700;letter-spacing:.5em;fill:#ffe6b4}
+#pto .art .md{font-size:17px;font-weight:700;letter-spacing:.22em}
+#pto .art .ms{font-family:'PTO Script',cursive;filter:drop-shadow(0 0 7px #ff2f9e)}
+#pto .art .ms.glass{stroke:#fff;stroke-width:1;paint-order:stroke;filter:drop-shadow(0 4px 10px rgba(110,20,110,.75))}
+#pto .bulb{animation:ptobulb 1.800s ease-in-out infinite}
+#pto .bulb.b1{animation-delay:.6s}#pto .bulb.b2{animation-delay:1.200s}
+#pto .burst{transform-origin:54px 48px;transform-box:view-box;animation:ptoshine 3s ease-in-out infinite}
+@keyframes ptoshine{0%,100%{opacity:.82;scale:.94}50%{opacity:1;scale:1.06}}
+#pto .wave{animation:ptodrift 6s ease-in-out infinite alternate}#pto .wave.two{animation-direction:alternate-reverse}
+#pto .homeart{text-align:center;padding:26px 10px;text-shadow:0 6px 24px rgba(80,0,90,.5)}
+#pto .homeart b{display:block;font:400 58px/1.05 'PTO Script',cursive}
+#pto .homeart span{display:block;font-weight:700;letter-spacing:.3em;font-size:14px;margin:8px 0}
+
+#pto .cards{width:100%;max-width:322px;display:flex;flex-direction:column;gap:11px}
+#pto .pcard{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:11px 15px 11px 11px;border-radius:24px;text-align:left}
+#pto .tile{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.5);background:linear-gradient(145deg,var(--p2),var(--p1) 55%,var(--p3));box-shadow:inset 0 2px 1px rgba(255,255,255,.6),0 6px 14px rgba(60,0,80,.4)}
+#pto .tile .pi{width:27px;height:27px}
+#pto .sep{width:1px;align-self:stretch;margin:4px 0;background:linear-gradient(transparent,rgba(255,255,255,.65),transparent)}
+#pto .pt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+#pto .pt b{font-weight:800;font-size:14.500px;letter-spacing:.085em;text-transform:uppercase;line-height:1.25}
+#pto .pempty{margin:0;padding:20px;border-radius:24px;text-align:center;font-weight:700}
+
+#pto .capsule{display:flex;align-items:center;gap:15px;margin-top:13px;min-height:58px;padding:9px 28px 9px 22px;border-radius:99px;text-align:left}
+#pto .capsule .sep{height:34px;align-self:center}
+#pto .capsule .pt b{font-size:13px;letter-spacing:.18em}
+#pto .quiet{width:100%;display:flex;align-items:center;gap:13px;margin-top:14px;min-height:56px;padding:11px 18px;border-radius:24px;text-align:left;font-size:14px;line-height:1.35}
+#pto .quiet em{font-style:normal;font-weight:700}
+#pto .quiet strong{font-weight:500}
+#pto .quiet small{display:block;font-size:11.500px;opacity:.82;margin-top:2px}
+#pto .quiet.on{border-color:var(--gold)}
+#pto .foot{width:100%;display:flex;align-items:flex-end;justify-content:space-between;min-height:104px;padding-top:6px;position:relative}
+#pto .soft{background:none;border:0;min-height:44px;padding:8px 4px;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 8px rgba(40,0,60,.6)}
+#pto .prop{pointer-events:none;filter:drop-shadow(0 14px 18px rgba(30,0,50,.5))}
+#pto .dice{width:min(46%,190px);height:auto;margin-right:-8px;animation:ptofloat 7s ease-in-out infinite}
+#pto .s1,#pto .s2{animation:ptofloat 8s ease-in-out infinite}
+#pto svg.prop.s1{width:96px;position:absolute;right:52px;bottom:2px;rotate:-12deg}
+#pto svg.prop.s2{width:70px;position:absolute;right:-6px;bottom:28px;rotate:18deg;animation-delay:-3s}
+#pto .orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 6%,rgba(255,210,245,.85) 18%,var(--p1) 58%,var(--p3));box-shadow:inset -6px -8px 14px rgba(70,0,100,.45);animation:ptofloat 8s ease-in-out infinite}
+#pto .o1{width:78px;height:78px;right:30px;bottom:10px}#pto .o2{width:40px;height:40px;right:0;bottom:64px;animation-delay:-2s}#pto .o3{width:26px;height:26px;right:112px;bottom:18px;animation-delay:-4s}
+
+#ptoback{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:40;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.6);color:#fff;font:800 14px 'PTO Sans',Figtree,sans-serif;cursor:pointer;background:linear-gradient(135deg,#ff6cc0,#c0147a 55%,#6a1697);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.7),0 10px 26px rgba(90,0,90,.45)}
+#ptoback .pi{width:19px;height:19px;fill:currentColor;stroke:none}
+
+#ptobox{width:min(440px,calc(100vw - 20px));max-height:86dvh;overflow-y:auto;padding:20px;border-radius:30px;border:1px solid rgba(255,255,255,.45);color:#fff;font-family:'PTO Sans',Figtree,system-ui,sans-serif;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--p1) 55%,#2a0648),color-mix(in srgb,var(--p3) 62%,#16022c) 60%,#2a0648);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.55),0 24px 60px rgba(20,0,40,.6)}
+#ptobox::backdrop{background:rgba(30,0,45,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#ptobox[open]{animation:ptoin .32s cubic-bezier(.2,.8,.2,1)}
+#ptobox h2{margin:0;font-size:22px;color:#fff;font-family:inherit}
+#ptobox h3{margin:18px 0 8px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+#ptobox p{margin:8px 0;color:#fff;overflow-wrap:anywhere}
+#ptobox .big{font-weight:700;font-size:17px}
+#ptobox .note{font-size:13px;opacity:.85}
+#ptobox .shead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#ptobox .sx,#ptobox .sb{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;font:700 14px 'PTO Sans',sans-serif;text-decoration:none;cursor:pointer}
+#ptobox .sb.main{background:#fff;color:#7a0d5c;width:100%}
+#ptobox .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#ptobox .srow{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.11);color:#fff;font-family:inherit;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+#ptobox .srow.static{cursor:default}
+#ptobox .srow b{display:block;font-size:15px}
+#ptobox .srow span{display:block;opacity:.85;margin-top:2px}
+#ptobox form{display:grid;gap:10px;margin-top:10px}
+#ptobox label{display:grid;gap:4px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+#ptobox input,#ptobox select{width:100%;min-width:0;min-height:46px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.45);background:#fff;color:#3a0b45;font:500 16px 'PTO Sans',sans-serif;box-sizing:border-box}
+
+@media (max-height:700px){#pto .word{width:128px}#pto .chip{min-height:34px;padding:5px 16px}#pto header{gap:5px}#pto .center{min-height:140px}#pto .art{width:min(64%,240px)}#pto .cards{gap:8px}#pto .pcard{min-height:56px;padding-block:6px}#pto .tile{width:40px;height:40px}#pto .capsule{margin-top:8px;min-height:46px;padding-block:5px}#pto .quiet{margin-top:8px;min-height:46px;padding-block:7px}#pto .foot{min-height:56px}#pto .dice{width:104px}}
+@media (max-height:740px){#pto .word{width:150px}#pto .center{min-height:170px;padding:2px 0}#pto .art{width:min(72%,280px)}#pto .pcard{min-height:62px}#pto .foot{min-height:80px}#pto .dice{width:140px}}
+@keyframes ptoin{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:none}}
+@keyframes ptodrift{from{transform:translateX(-8px) scale(1.04)}to{transform:translateX(8px) scale(1.04)}}
+@keyframes ptofloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes ptotwinkle{0%,100%{opacity:.25;scale:.7}50%{opacity:1;scale:1.100}}
+@keyframes ptobulb{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){#pto,#pto *,#ptobox[open]{animation:none!important;transition:none!important}}
