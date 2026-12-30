@@ -5,8 +5,9 @@ import LoginForm from './form'
 
 export const dynamic = 'force-dynamic'
 
-export default async function Login() {
-  if (await validToken((await cookies()).get(COOKIE)?.value)) redirect('/')
+export default async function Login({ searchParams }) {
+  const next = String((await searchParams).next || '')
+  if (await validToken((await cookies()).get(COOKIE)?.value)) redirect(next.startsWith('/oauth/authorize?') || next === '/connections' ? next : '/')
   return (
     <main className="door">
       <div>

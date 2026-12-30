@@ -11,6 +11,14 @@ const OPEN = new Set([
   '/api/cron/morning', // Vercel's own scheduler calls this; it returns nothing and runs at most once a day
   '/api/cron/hourly', // same, at most once every 10 minutes
   '/api/updates', // her AIs post here; the route checks their key and gives nothing back
+  '/mcp', // assistants: needs a token, checked in the route
+  '/api/oauth/meta',
+  '/api/oauth/register',
+  '/api/oauth/token',
+  '/oauth/authorize', // sends her to sign in first
+  '/.well-known/oauth-protected-resource',
+  '/.well-known/oauth-protected-resource/mcp',
+  '/.well-known/oauth-authorization-server',
   '/manifest.webmanifest',
   '/favicon.ico',
   '/img/logo.webp',
@@ -20,7 +28,7 @@ const OPEN = new Set([
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl
-  if (OPEN.has(pathname) || pathname.startsWith('/icons/')) return NextResponse.next()
+  if (OPEN.has(pathname) || pathname.startsWith('/icons/') || pathname.startsWith('/api/v1/')) return NextResponse.next()
 
   if (await validToken(request.cookies.get(COOKIE)?.value)) return NextResponse.next()
 

@@ -75,3 +75,13 @@ Personal data is never committed here. `homegirl-data*.json` is ignored by git o
 npm install
 HOMEGIRL_PASSWORD="pick something long" npm run dev
 ```
+
+## Assistants (ChatGPT, Solara, Claude and others)
+
+One database, no second tracker.
+
+- MCP server (Streamable HTTP): `/mcp`, signed in with OAuth. She sees an Allow screen and picks what it may do.
+- REST: `/api/v1/...` with the same tokens, or an access key made on `/connections`.
+- `/connections`: switch any assistant off, answer approval requests, read the change history.
+- Rules live in `lib/records.js`: matching so nothing is duplicated, allowed fields, history, approvals.
+  Assistants cannot delete, buy, pay or send. They can only ask.

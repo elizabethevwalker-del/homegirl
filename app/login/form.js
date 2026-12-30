@@ -25,7 +25,9 @@ export default function LoginForm() {
       })
       if (res.ok) {
         // replace() keeps the Home Screen app in its own window
-        window.location.replace('/')
+        // Only ever back to one of our own two screens, never to another site.
+        const next = new URLSearchParams(window.location.search).get('next') || ''
+        window.location.replace(next.startsWith('/oauth/authorize?') || next === '/connections' ? next : '/')
         return
       }
       const body = await res.json().catch(() => ({}))

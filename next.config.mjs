@@ -5,7 +5,13 @@ const nextConfig = {
   outputFileTracingIncludes: { '/': ['./shell/**/*'] },
   // The dashboard asks for her uploads at /_blob/<id>.
   async rewrites() {
-    return [{ source: '/_blob/:id', destination: '/api/blob/file/:id' }]
+    return [
+      { source: '/_blob/:id', destination: '/api/blob/file/:id' },
+      // How assistants find the sign-in.
+      { source: '/.well-known/oauth-protected-resource', destination: '/api/oauth/meta?doc=resource' },
+      { source: '/.well-known/oauth-protected-resource/mcp', destination: '/api/oauth/meta?doc=resource' },
+      { source: '/.well-known/oauth-authorization-server', destination: '/api/oauth/meta?doc=server' },
+    ]
   },
   async headers() {
     return [
@@ -18,6 +24,8 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'no-referrer' },
         ],
       },
+      // These two screens post forms back here; with no-referrer the browser would hide where they came from.
+      ...['/connections', '/oauth/authorize'].map((source) => ({ source, headers: [{ key: 'Referrer-Policy', value: 'same-origin' }] })),
     ]
   },
 }
