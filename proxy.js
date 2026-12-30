@@ -16,6 +16,7 @@ const OPEN = new Set([
   '/api/oauth/register',
   '/api/oauth/token',
   '/oauth/authorize', // sends her to sign in first
+  '/connections', // same
   '/.well-known/oauth-protected-resource',
   '/.well-known/oauth-protected-resource/mcp',
   '/.well-known/oauth-authorization-server',
