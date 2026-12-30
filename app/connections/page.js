@@ -53,7 +53,7 @@ export default async function Connections() {
           {grants.map((g) => (
             <div key={g.id} style={{ marginTop: 10 }}>
               <p><b>{g.name}</b> ({g.via})</p>
-              <p>{g.scopes.map((s) => s.replace('homegirl.', '')).join(', ')} · {g.seen ? 'last used ' + when(g.seen) : 'not used yet'}</p>
+              <p>{g.scopes.filter((s) => s !== 'homegirl.money').map((s) => s.replace('homegirl.', '')).join(', ')} · {g.seen ? 'last used ' + when(g.seen) : 'not used yet'}</p>
               <Act act="revoke" id={g.id} label="Switch off" />
             </div>
           ))}

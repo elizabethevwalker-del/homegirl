@@ -36,9 +36,6 @@ export default async function Authorize({ searchParams }) {
                   <label>
                     <input type="checkbox" name="scope" value="homegirl.write" defaultChecked style={{ width: 18, height: 18, margin: '0 8px 0 0', padding: 0, verticalAlign: 'middle' }} /> {SCOPES['homegirl.write']}
                   </label>
-                  <label>
-                    <input type="checkbox" name="scope" value="homegirl.money" style={{ width: 18, height: 18, margin: '0 8px 0 0', padding: 0, verticalAlign: 'middle' }} /> {SCOPES['homegirl.money']}
-                  </label>
                 </p>
                 <button name="answer" value="allow">Allow</button>
                 <button name="answer" value="deny">No</button>
